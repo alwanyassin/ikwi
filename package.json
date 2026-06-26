@@ -9,7 +9,6 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.0.1",
     "@iconify-json/mdi": "^1.2.3",
     "@splidejs/splide": "^4.1.4",
     "@tailwindcss/vite": "^4.2.1",
