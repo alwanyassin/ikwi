@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig, envField } from 'astro/config';
+import cloudflare from '@astrojs/cloudflare';
 
-import bun from './adapters/bun/index.mjs';
 
 import tailwindcss from '@tailwindcss/vite';
 
@@ -21,7 +21,7 @@ export default defineConfig({
     host: process.env.HOST ? process.env.HOST : '0.0.0.0'
   },
   output: 'server',
-  adapter: bun(),
+  adapter: cloudflare(),
   env: {
     schema: {
       PUBLIC_STORAGE: envField.string({
