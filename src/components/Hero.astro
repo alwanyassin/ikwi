@@ -1,0 +1,252 @@
+---
+import { uriImage, urlArticle } from "@/lib/helper";
+import { getFeatured, getPostsFromSurreal } from "@/lib/postService";
+import { getSiteIdByHostname } from "@/lib/siteService";
+import { formatDate } from "@/lib/helper";
+import AdSlot from "../components/AdSlot.astro";
+import { Image } from "astro:assets";
+
+
+const hostname = Astro.url.hostname == "localhost" ? import.meta.env.DOMAIN : Astro.url.hostname.replace("www.", "")
+const siteId = await getSiteIdByHostname(hostname);
+let posts: any[] = [];
+if (siteId) {
+  // Fetch 5 latest posts
+  posts = await getFeatured(siteId, 'HEADLINE');
+}
+
+const featured = posts[0];
+const smallNews = posts.slice(1);
+---
+
+<section class="relative bg-linear-to-r from-navy-700 via-navy-600 to-navy-500 overflow-hidden flex items-center py-0 md:py-4">
+  <!-- Dynamic Background with Pattern -->
+  <div class="absolute inset-0 z-0">
+    <div class="absolute inset-0 opacity-[0.05]" style="background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 0); background-size: 40px 40px;"></div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 relative z-10 w-full">
+    <!-- DESKTOP LAYOUT (Hidden on mobile) -->
+    <div class="hidden md:block mb-4">
+      <AdSlot width="970" height="250" />
+    </div>
+    <div class="hidden lg:grid grid-cols-12 gap-4 overflow-hidden">
+      <!-- Main Large Featured (Left) -->
+      {featured && <article class="col-span-8 group relative rounded-[2.5rem] overflow-hidden reveal min-h-[550px] shadow-2xl border border-white/5" style="animation: fadeInUp 0.8s ease-out forwards; opacity: 0;">
+        <a href={featured.url} class="block w-full h-full absolute inset-0">
+          <Image src={uriImage(featured.image, 825, 0)} alt={featured.title} width="800" height="600" fetchpriority="high" class="w-full h-full object-cover absolute inset-0 group-hover:scale-105 transition-transform duration-1000" />
+          <div class="absolute inset-x-0 bottom-0 h-4/5 bg-linear-to-t from-navy-900 via-navy-900/70 to-transparent"></div>
+          
+          <div class="absolute inset-0 p-12 flex flex-col justify-end">
+            <div class="mb-5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
+              <span class="bg-gold text-navy-950 text-xs font-black px-4 py-1.5 tracking-[0.2em] uppercase rounded-sm shadow-lg shadow-gold/20">{featured.category}</span>
+            </div>
+            <h1 class="text-5xl lg:text-[2rem] font-black text-white mb-6 leading-[1.05] group-hover:text-gold transition-colors tracking-normal">{featured.title}</h1>
+            
+            <div class="flex items-center gap-4 text-xs font-bold text-gold tracking-widest uppercase">
+              <span>{formatDate(featured.publish_at)}</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-gold/50 shadow-[0_0_8px_rgba(201,168,76,0.5)]"></span>
+              <span class="flex items-center gap-2 group-hover:translate-x-2 transition-transform duration-300">Baca Selengkapnya <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg></span>
+            </div>
+          </div>
+        </a>
+      </article>}
+
+      <!-- Right Side List (4 items) -->
+      <div class="col-span-4 flex flex-col gap-4">
+        {smallNews.map((item, index) => (
+          <article 
+            class="group relative rounded-2xl overflow-hidden shadow-lg h-1/4 border border-white/5 bg-linear-to-r from-navy-700 via-navy-600 to-navy-500 backdrop-blur-sm reveal"
+            style={`animation: fadeInRight 0.8s ease-out forwards; animation-delay: ${0.2 + (index * 0.1)}s; opacity: 0;`}
+          >
+            <a href={item.url} class="flex w-full h-full">
+              <!-- Small Image -->
+              <div class="w-1/3 h-full overflow-hidden relative border-r border-white/5">
+                <Image width={400} height={225} src={uriImage(item.image, 400, 0)} alt={item.title} class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                <div class="absolute inset-0 bg-navy-950/20 group-hover:bg-transparent transition-colors"></div>
+              </div>
+              
+              <!-- Content -->
+              <div class="w-2/3 p-4 flex flex-col justify-center">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="text-xs font-black text-navy-950 bg-gold px-2 py-0.5 rounded-sm uppercase tracking-widest inline-block">{item.category}</span>
+                  <span class="w-0.5 h-0.5 bg-white/20 rounded-full"></span>
+                  <time class="text-white/40 text-xs font-bold uppercase tracking-wider">{formatDate(item.publish_at)}</time>
+                </div>
+                <h3 class="text-base font-bold text-white/90 leading-snug group-hover:text-gold transition-colors line-clamp-3 mb-1">
+                  {item.title}
+                </h3>
+              </div>
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <!-- MOBILE SLIDER LAYOUT (Hidden on desktop) -->
+    <div class="block md:hidden m-4">
+      <AdSlot width="320" height="100" />
+    </div>
+    <div class="block lg:hidden splide -mx-4 w-[calc(100%+2rem)]" id="hero-mobile-slider" aria-label="Berita Terkini Slider">
+      <div class="splide__track">
+        <ul class="splide__list">
+          {posts.map((item) => (
+            <li class="splide__slide">
+              <article class="group overflow-hidden flex flex-col">
+                <a href={urlArticle(item.id, item.slug, item.category.slug)} class="block w-full">
+                  <!-- Separated Photo with 16:10 Aspect Ratio -->
+                  <div class="aspect-16/10 w-full overflow-hidden relative">
+                    <Image src={uriImage(item.image, 400, 0)} alt={item.title} width="600" height="375" fetchpriority="high" loading="eager" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <div class="absolute inset-0 bg-linear-to-t from-navy-950/40 to-transparent"></div>
+                  </div>
+                  
+                  <!-- Content Area Below Photo -->
+                  <div class="p-4 pb-0 flex flex-col gap-4 relative">
+                    <!-- Text Ornament -->
+                    {/* <div class="absolute top-0 right-6 w-12 h-1 bg-gold/30"></div> */}
+                    <span class="bg-gold text-navy-950 text-[10px] font-black px-3 py-1.5 tracking-[0.2em] uppercase rounded-sm shadow-md shadow-gold/20 w-fit">{item.category}</span>
+
+                    <h2 class="text-2xl sm:text-3xl font-black text-white leading-tight group-hover:text-gold transition-colors">{item.title}</h2>
+                    
+                    {/* <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-3 text-[10px] font-bold text-gold tracking-widest uppercase">
+                        <span>{item.publishedAt}</span>
+                        <span class="w-1 h-1 rounded-full bg-gold/50"></span>
+                        <span class="flex items-center gap-1 group-hover:translate-x-1 transition-transform">Baca Selengkapnya<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></span>
+                      </div>
+                    </div> */}
+                  </div>
+                </a>
+              </article>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Red Diagonal Stripe Ornaments -->
+  <!-- Left -->
+  <div class="absolute inset-y-0 left-0 z-5 pointer-events-none opacity-60" aria-hidden="true">
+    <svg viewBox="0 0 200 700" preserveAspectRatio="none" class="w-[120px] md:w-[160px] h-full">
+      <line x1="180" y1="-10" x2="0" y2="700" stroke="#FD9A03" stroke-width="3" stroke-opacity="0.4"></line>
+      <line x1="150" y1="-10" x2="-30" y2="700" stroke="#FD9A03" stroke-width="2" stroke-opacity="0.25"></line>
+      <line x1="120" y1="-10" x2="-60" y2="700" stroke="#FD9A03" stroke-width="1.5" stroke-opacity="0.15"></line>
+      <line x1="90" y1="-10" x2="-90" y2="700" stroke="#FD9A03" stroke-width="1" stroke-opacity="0.08"></line>
+    </svg>
+  </div>
+
+  <!-- Right -->
+  <div class="absolute inset-y-0 right-0 z-5 pointer-events-none opacity-60" aria-hidden="true">
+    <svg viewBox="0 0 200 700" preserveAspectRatio="none" class="w-[120px] md:w-[160px] h-full">
+      <line x1="20" y1="0" x2="200" y2="710" stroke="#FD9A03" stroke-width="3" stroke-opacity="0.4"></line>
+      <line x1="50" y1="0" x2="230" y2="710" stroke="#FD9A03" stroke-width="2" stroke-opacity="0.25"></line>
+      <line x1="80" y1="0" x2="260" y2="710" stroke="#FD9A03" stroke-width="1.5" stroke-opacity="0.15"></line>
+      <line x1="110" y1="0" x2="290" y2="710" stroke="#FD9A03" stroke-width="1" stroke-opacity="0.08"></line>
+    </svg>
+  </div>
+</section>
+
+<!-- Import Splide CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide-core.min.css">
+
+<style is:global>
+  /* Premium Splide Controls Styling */
+  #hero-mobile-slider .splide__pagination {
+    padding: 12px;
+  }
+  #hero-mobile-slider .splide__pagination__page {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255,255,255,0.1);
+    height: 6px;
+    width: 6px;
+    border-radius: 50%;
+    margin: 3px;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+  }
+  #hero-mobile-slider .splide__pagination__page.is-active {
+    background: #FD9A03; /* Orange */
+    transform: scale(1.4);
+    box-shadow: 0 0 10px rgba(253, 154, 3, 0.5);
+    border-color: transparent;
+  }
+  
+  /* Hide arrows on very small screens, style them if visible */
+  #hero-mobile-slider .splide__arrow {
+    background: rgba(10, 25, 47, 0.5); /* Navy transparent */
+    border: 1px solid rgba(253, 154, 3, 0.2); /* Subtle orange border */
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.3s ease, background 0.3s ease;
+  }
+  #hero-mobile-slider:hover .splide__arrow {
+    opacity: 1;
+  }
+  #hero-mobile-slider .splide__arrow svg {
+    fill: #FD9A03; /* Orange icon */
+  }
+  #hero-mobile-slider .splide__arrow:hover {
+    background: #FD9A03;
+  }
+  #hero-mobile-slider .splide__arrow:hover svg {
+    fill: #0a192f; /* Navy icon */
+  }
+</style>
+
+<style>
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fadeInRight {
+    from {
+      opacity: 0;
+      transform: translateX(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  .reveal {
+    backface-visibility: hidden;
+  }
+</style>
+
+<script>
+  // Initialize Splide for mobile ONLY if it exists
+  import Splide from '@splidejs/splide';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const mobileSlider = document.getElementById('hero-mobile-slider');
+    
+    if (mobileSlider) {
+      new Splide(mobileSlider, {
+        type: 'slide',
+        perPage: 1,
+        perMove: 1,
+        gap: '1rem',
+        padding: '0', // Peek at next/prev slides slightly
+        arrows: false,  // Hide arrows on mobile for cleaner look 
+        pagination: true,
+        autoplay: true,
+        interval: 4000,
+        pauseOnHover: true,
+        mediaQuery: 'min', // Target desktop screens for destruction
+        breakpoints: {
+          1024: { // Destroys the slider on screens 1024px and wider
+             destroy: true
+          }
+        }
+      }).mount();
+    }
+  });
+</script>

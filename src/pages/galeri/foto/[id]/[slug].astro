@@ -1,0 +1,263 @@
+---
+export const prerender = false;
+import PageLayout from "@/layouts/PageLayout.astro";
+import { getPhotoDetail, getPhotos } from "@/lib/photoService";
+import { uriImage, slugify } from "@/lib/helper";
+import WidgetFotoTerkini from "@/components/WidgetFotoTerkini.astro";
+import { Image } from "astro:assets";
+
+const { id } = Astro.params;
+
+if (!id) {
+  return Astro.redirect("/404");
+}
+
+const photo = await getPhotoDetail(id);
+
+if (!photo) {
+  return Astro.redirect("/404");
+}
+
+const title = photo.title;
+const description = photo.description || "";
+const formattedDate = new Date(photo.createdAt).toLocaleDateString("id-ID", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+const totalImages = photo.totalImages;
+
+// Prepare images for the client-side script
+const galleryImages =
+  photo.images && photo.images.length > 0
+    ? photo.images.map((img) => ({
+        src: uriImage(img.path, 1200, 0),
+        caption: img.caption || "",
+      }))
+    : [{ src: uriImage(photo.image, 1200, 0), caption: photo.title }];
+
+const fotoSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ImageGallery",
+      name: photo.title,
+      description: description,
+      url: Astro.url.href,
+      datePublished: photo.createdAt,
+      image: galleryImages.map((img) => img.src),
+      author: {
+        "@type": "Organization",
+        name: "Persatuan Wartawan Indonesia",
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Beranda",
+          item: Astro.url.origin,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Galeri Foto",
+          item: `${Astro.url.origin}/galeri/foto`,
+        },
+        { "@type": "ListItem", position: 3, name: photo.title },
+      ],
+    },
+  ],
+});
+
+const seoDescription =
+  description ||
+  `Galeri Foto: ${photo.title}. Dokumentasi kegiatan Persatuan Wartawan Indonesia.`;
+---
+
+<PageLayout
+  title={title}
+  description={seoDescription}
+  image={uriImage(photo.image, 1200, 0)}
+  schema={fotoSchema}
+>
+  <Fragment slot="sidebar">
+    <!-- <WidgetFotoTerkini title="Foto Terkait" /> -->
+    <WidgetFotoTerkini title="Foto Terkini" />
+  </Fragment>
+
+  <article
+    class="bg-white rounded-4xl p-6 md:p-10 shadow-lg border border-navy-50 reveal min-w-0"
+  >
+    <!-- Header -->
+    <header class="mb-8 md:mb-10">
+      <div class="flex items-center gap-3 mb-5">
+        <span
+          class="text-xs font-black text-navy-950 bg-gold px-3 py-1.5 rounded-sm uppercase tracking-wider"
+          >Foto</span
+        >
+        <span
+          class="text-xs font-bold text-navy-400 tracking-widest uppercase flex items-center gap-1.5"
+          ><svg
+            class="w-3.5 h-3.5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            ><path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg
+          >
+          {formattedDate}</span
+        >
+      </div>
+      <h1
+        class="text-3xl md:text-4xl lg:text-5xl font-black text-navy-900 leading-[1.15] tracking-tight"
+      >
+        {photo.title}
+      </h1>
+    </header>
+
+    <!-- Main Photo (GLightbox Trigger) -->
+    <figure class="mb-4 group relative">
+      <a
+        href={uriImage(photo.image, 1200, 0)}
+        class="glightbox block"
+        data-gallery="foto-detail"
+        data-title={photo.title}
+        data-description={photo.description}
+      >
+        <div
+          class="aspect-4/3 md:aspect-video w-full rounded-2xl overflow-hidden bg-linear-to-r from-navy-700 via-navy-600 to-navy-500 shadow-md relative"
+        >
+          <Image
+            width="1200"
+            height="800"
+            src={uriImage(photo.image, 1200, 0)}
+            alt={photo.title}
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+          />
+          <div
+            class="absolute inset-0 bg-navy-950/10 group-hover:bg-transparent transition-colors"
+          >
+          </div>
+
+          <!-- Overlay Badge -->
+          <div
+            class="absolute bottom-4 right-4 bg-navy-950/80 backdrop-blur-sm text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 border border-white/10 shadow-lg group-hover:bg-navy-900 transition-colors"
+          >
+            <svg
+              class="w-4 h-4 text-gold"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              ><path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.5"
+                d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"
+              ></path></svg
+            >
+            Lihat {totalImages} Foto
+          </div>
+        </div>
+      </a>
+      <figcaption class="mt-4 text-xs text-navy-400 italic font-medium border-b border-navy-50 pb-4">
+        {description}
+      </figcaption>
+    </figure>
+
+    <!-- Hidden Photos for GLightbox Slideshow -->
+    <div class="hidden">
+      {
+        galleryImages.map((item) => {
+          return (
+            <a
+              href={item.src}
+              class="glightbox"
+              data-gallery="foto-detail"
+              data-title={item.caption}
+              data-description={item.caption}
+            />
+          );
+        })
+      }
+    </div>
+
+    <!-- Article Content (Caption/Story) -->
+    <div
+      class="prose prose-base prose-navy max-w-none prose-p:text-navy-800 prose-p:leading-normal"
+    >
+      <Fragment set:html={photo.body} />
+    </div>
+  </article>
+
+  <!-- GLightbox Configuration -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css"
+    rel="stylesheet"
+  />
+  <style is:inline>
+    /* Prevent body from scrolling while swiping on mobile */
+    .glightbox-open {
+      overscroll-behavior-y: none;
+    }
+    /* Force Navigation Buttons on Mobile */
+    @media (max-width: 768px) {
+      .gnext,
+      .gprev {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(
+          9,
+          23,
+          49,
+          0.6
+        ) !important; /* Navy-950 with opacity */
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(4px);
+        width: 44px !important;
+        height: 44px !important;
+        opacity: 1 !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        border-radius: 50% !important;
+        margin: 0 !important;
+      }
+      .gnext {
+        right: 10px !important;
+      }
+      .gprev {
+        left: 10px !important;
+      }
+      .gnext svg,
+      .gprev svg {
+        color: #FD9A03 !important;
+        width: 24px !important;
+        height: 24px !important;
+      } /* Gold color */
+    }
+  </style>
+  <script
+    is:inline
+    src="https://cdn.jsdelivr.net/gh/mcstudios/glightbox/dist/js/glightbox.min.js"
+  ></script>
+  <script is:inline>
+    document.addEventListener("DOMContentLoaded", () => {
+      const lightbox = GLightbox({
+        selector: ".glightbox",
+        touchNavigation: true,
+        keyboardNavigation: true,
+        loop: true,
+        descPosition: "bottom",
+        zoomable: true,
+        draggable: true,
+        dragAutoSnap: true,
+      });
+    });
+  </script>
+</PageLayout>

@@ -1,0 +1,353 @@
+---
+export const prerender = false;
+import PageLayout from "../../../layouts/PageLayout.astro";
+import WidgetBeritaTerkini from "../../../components/WidgetBeritaTerkini.astro";
+import { getSiteIdByHostname } from "@/lib/siteService";
+import { getPostDetail, type PostDetail } from "@/lib/postService";
+import { Image } from "astro:assets";
+import { uriImage } from "@/lib/helper";
+
+const { id } = Astro.params;
+const hostname =
+  Astro.url.hostname == "localhost"
+    ? import.meta.env.DOMAIN
+    : Astro.url.hostname.replace("www.", "");
+const siteId = await getSiteIdByHostname(hostname);
+
+if (!id) {
+  console.log("id not found");
+  return new Response("", 404);
+}
+
+let post: PostDetail | null = null;
+let relatedPosts: any[] = [];
+
+try {
+  if (siteId !== null) {
+    post = await getPostDetail(siteId, "post:" + id);
+
+    if (post) {
+      // Use relateds from post if available
+      if (post.relateds && post.relateds.length > 0) {
+        relatedPosts = post.relateds;
+      }
+    }
+  } else {
+    console.error("id site null");
+  }
+} catch (error) {
+  console.error("Error fetching post:", error);
+}
+
+if (!post) {
+  console.log("post not found");
+  return new Response("", 404);
+}
+
+const formattedDate = new Date(post.publishedAt).toLocaleDateString("id-ID", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
+// --- Logic Pagination ---
+const PARAGRAPHS_PER_PAGE = 15; // Ubah angka ini sesuai kebutuhan
+const currentPage = parseInt(Astro.url.searchParams.get("page") || "1");
+
+// Fungsi sederhana untuk memecah HTML berdasarkan tag penutup paragraf </p>
+const rawBody = post.body || "";
+const paragraphs = rawBody.split("</p>").filter((p) => p.trim().length > 0);
+
+const totalParagraphs = paragraphs.length;
+const totalPages = Math.ceil(totalParagraphs / PARAGRAPHS_PER_PAGE) || 1;
+const safePage = Math.max(1, Math.min(currentPage, totalPages));
+
+const start = (safePage - 1) * PARAGRAPHS_PER_PAGE;
+const end = start + PARAGRAPHS_PER_PAGE;
+
+// Gabungkan kembali paragraf untuk halaman saat ini
+const paginatedBody =
+  paragraphs.slice(start, end).join("</p>") +
+  (paragraphs.length > 0 ? "</p>" : "");
+// --- End Logic Pagination ---
+
+const schema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "NewsArticle",
+      headline: post.title,
+      image: [
+        `${uriImage(post.image.path, 1200, 0)}` ||
+          `${Astro.url.origin}/favicon.png`,
+      ],
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt || post.publishedAt,
+      author: [
+        {
+          "@type": "Person",
+          name: post.editor?.name || "Redaksi",
+        },
+      ],
+      publisher: {
+        "@type": "Organization",
+        name: "Persatuan Wartawan Indonesia",
+        logo: {
+          "@type": "ImageObject",
+          url: `${Astro.url.origin}/favicon.png`,
+        },
+      },
+      description: post.description || "",
+      mainEntityOfPage: Astro.url.href,
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Beranda",
+          item: Astro.url.origin,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: post.category?.name || "Berita",
+          item: `${Astro.url.origin}/${post.category?.slug || Astro.params.category}`,
+        },
+        { "@type": "ListItem", position: 3, name: post.title },
+      ],
+    },
+  ],
+});
+
+const ampUrl = new URL(
+  Astro.url.pathname + "/amp",
+  Astro.url.origin,
+).toString();
+
+// Generate a clean SEO description from the body
+const seoDescription =
+  post.description ||
+  paragraphs[0]?.replace(/<[^>]*>?/gm, "").slice(0, 160) + "...";
+---
+
+<PageLayout
+  title={`${post.title} - PWI`}
+  description={seoDescription}
+  image={uriImage(post.image.path, 1200, 0)}
+  ampURL={ampUrl}
+  type="article"
+  schema={schema}
+>
+  <Fragment slot="sidebar">
+    <WidgetBeritaTerkini title="Berita Terkini" />
+    <!-- <WidgetBeritaTerkini title="Berita Terkait" /> -->
+  </Fragment>
+
+  <article class="min-w-0 pb-4">
+    <!-- Header -->
+    <header class="mb-8 md:mb-12">
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="mb-6 md:mb-8">
+        <ol class="flex items-center gap-2 text-xs font-medium text-navy-400">
+          <li>
+            <a
+              href="/"
+              class="hover:text-gold transition-colors flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-gold/50 rounded-sm"
+            >
+              <svg
+                class="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                ><path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                ></path></svg
+              >
+              Beranda
+            </a>
+          </li>
+          <li class="flex items-center gap-2">
+            <svg
+              class="w-3 h-3 text-navy-200"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              ><path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"></path></svg
+            >
+            <a
+              href={`/${post.category?.slug || Astro.params.category}`}
+              class="hover:text-gold transition-colors capitalize focus:outline-none focus:ring-2 focus:ring-gold/50 rounded-sm"
+            >
+              {
+                post.category?.name ||
+                  Astro.params.category?.toString().replace(/-/g, " ")
+              }
+            </a>
+          </li>
+          <!-- <li class="flex items-center gap-2">
+            <svg
+              class="w-3 h-3 text-navy-200"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              ><path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"></path></svg
+            >
+            <span
+              class="text-navy-900 font-bold truncate max-w-[120px] sm:max-w-[200px] md:max-w-xs block"
+              title={post.title}>{post.title}</span
+            >
+          </li> -->
+        </ol>
+      </nav>
+
+      <div class="flex items-center gap-3 mb-6">
+        <span
+          class="bg-gold rounded-sm px-2 py-1 text-xs font-black text-navy-950 uppercase tracking-[0.2em]"
+          >{post.category.name}</span
+        >
+        <span
+          class="text-xs font-bold text-navy-400 tracking-widest uppercase flex items-center gap-1.5"
+          ><svg
+            class="w-3.5 h-3.5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            ><path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg
+          >
+          {formattedDate}</span
+        >
+      </div>
+      <h1
+        class="text-3xl md:text-4xl lg:text-5xl font-black text-navy-900 leading-[1.15] mb-8 tracking-tight"
+      >
+        {post.title}
+      </h1>
+
+      <div class="flex items-center gap-4 border-y border-navy-200 py-6 my-8">
+        <div
+          class="w-12 h-12 rounded-full bg-navy-100 overflow-hidden shrink-0 shadow-inner"
+        >
+          <Image
+            width="56"
+            height="56"
+            src="/images/avatar.jpg"
+            alt="Author"
+            onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdib3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMiAxMmM0LjQxOCAwIDgtMy41ODIgOC04czMtOC04LTgtOCAzLjU4Mi04IDggMy41ODIgOCA4IDh6TTEyIDE0Yy00LjQxOCAwLTEyIDIuMjQtMTIgNi42NjdWMjRoMjR2LTMuMzMzQzI0IDE2LjI0IDE2LjQxOCAxNCAxMiAxNHoiLz48L3N2Zz4='; this.className='w-full h-full object-cover bg-navy-300 p-2'"
+            class="w-full h-full object-cover"
+          />
+        </div>
+        <div class="flex-1">
+          <p class="text-sm font-bold text-navy-900 mb-0.5">
+            {post.editor?.name || "Redaksi"}
+          </p>
+          <!-- <p class="text-[11px] text-navy-400 font-medium uppercase tracking-widest">Wartawan Utama</p> -->
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            class="w-8 h-8 rounded-full bg-navy-50 text-navy-400 flex items-center justify-center hover:bg-gold hover:text-navy-950 transition-colors"
+            ><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"
+              ><path
+                d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"
+              ></path></svg
+            ></button
+          >
+          <button
+            class="w-8 h-8 rounded-full bg-navy-50 text-navy-400 flex items-center justify-center hover:bg-gold hover:text-navy-950 transition-colors"
+            ><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"
+              ><path
+                d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"
+              ></path></svg
+            ></button
+          >
+        </div>
+      </div>
+    </header>
+
+    <!-- Featured Image -->
+    <figure class="mb-4 group relative border-b border-navy-100 pb-4">
+      <div
+        class="-mx-4 md:mx-0 w-[calc(100%+2rem)] md:w-full md:min-h-96 md:h-[600px] min-h-56 md:rounded-2xl overflow-hidden mb-4 bg-navy-50"
+      >
+        <Image
+          width="1200"
+          height="600"
+          src={uriImage(post.image.path, 1200, 0)}
+          alt={post.image.caption || post.title}
+          class="w-full min-h-56 md:h-[600px] object-cover"
+        />
+      </div>
+      <figcaption class="text-xs text-navy-400 italic flex items-start gap-2">
+        <svg
+          class="w-4 h-4 shrink-0 mt-0.5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          ><path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+          ></path><path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg
+        >
+        {post.image.caption}
+      </figcaption>
+    </figure>
+
+    <!-- Article Content -->
+    <div
+      set:html={post.body}
+      class="prose prose-base prose-navy max-w-none prose-headings:font-black prose-headings:text-navy-900 prose-headings:tracking-tight prose-p:text-navy-950 prose-p:leading-normal prose-a:text-navy-500 prose-a:underline prose-a:decoration-navy/30 hover:prose-a:decoration-gold prose-a:underline-offset-4 transition-all prose-img:rounded-2xl prose-img:shadow-md"
+    />
+
+    <!-- Tags Section -->
+    <div
+      class="mt-4 pt-8 border-t-2 border-navy-100 flex flex-wrap items-center gap-3"
+    >
+      <span
+        class="text-xs font-black text-navy-400 uppercase tracking-widest mr-2 flex items-center gap-2"
+      >
+        <svg
+          class="w-4 h-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          ><path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+          ></path></svg
+        >
+        Tags:
+      </span>
+      {
+        post.tags.map((tag) => (
+          <span class="inline-block px-4 py-2 rounded-full border border-navy-200 text-navy-700 hover:bg-navy-900 hover:text-white hover:border-navy-900 text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer">
+            {tag.name}
+          </span>
+        ))
+      }
+    </div>
+  </article>
+</PageLayout>

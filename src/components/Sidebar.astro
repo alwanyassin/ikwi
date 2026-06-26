@@ -1,0 +1,149 @@
+---
+import SiaranPersWidget from "./SiaranPersWidget.astro";
+import Hpn2026Widget from "./Hpn2026Widget.astro";
+import AgendaWidget from "./AgendaWidget.astro";
+import VisiMisiWidget from "./VisiMisiWidget.astro";
+import OpiniWidget from "./OpiniWidget.astro";
+import CariAnggotaWidget from "./CariAnggotaWidget.astro";
+import { Image } from "astro:assets";
+
+const popularNews = [
+  {
+    title: "PWI Pusat Keluarkan Pernyataan Terkait Kebebasan Pers",
+    category: "Organisasi",
+    date: "12 Mar 2026",
+    url: "#",
+  },
+  {
+    title: "Workshop Jurnalistik Digital: Transformasi di Era AI",
+    category: "Pendidikan",
+    date: "11 Mar 2026",
+    url: "#",
+  },
+  {
+    title: "Pengumuman Hasil UKW Provinsi Jawa Barat",
+    category: "Keanggotaan",
+    date: "10 Mar 2026",
+    url: "#",
+  },
+];
+
+const categories = [
+  { name: "Pemberitaan", count: 12 },
+  { name: "Organisasi", count: 8 },
+  { name: "Pendidikan", count: 15 },
+  { name: "Regulasi", count: 5 },
+  { name: "Advokasi", count: 7 },
+];
+---
+
+<aside class="flex flex-col gap-8">
+  <!-- Widget: Agenda -->
+  <AgendaWidget />
+
+  <!-- Widget: Cari Anggota -->
+  {
+    /*
+  <CariAnggotaWidget />
+  */
+  }
+
+  <!-- Widget: Agenda -->
+  <!-- Widget: Ad Slot (Small Square) -->
+  {
+    /*
+  <div class="bg-cream border-2 border-dashed border-navy-100 rounded-2xl h-64 flex flex-col items-center justify-center p-5 text-center reveal delay-200">
+    <span class="text-sm font-bold text-navy-300 uppercase tracking-widest mb-2">Space Iklan 300x250</span>
+    <p class="text-navy-400 text-xs italic">Hubungi kami untuk pemasangan iklan</p>
+  </div>
+  */
+  }
+  <!-- <Hpn2026Widget /> -->
+
+  <!-- Widget: Siaran Pers -->
+  <SiaranPersWidget />
+
+  <!-- Widget: Opini -->
+  <OpiniWidget />
+
+  <!-- Widget: Popular News -->
+  <!-- <div class="reveal delay-100">
+    <h3 class="text-sm font-black uppercase tracking-[0.2em] text-navy-900 mb-6 flex items-center gap-3">
+      Berita Populer
+      <div class="h-px bg-navy-100 flex-1"></div>
+    </h3>
+    <div class="space-y-6">
+      {
+        popularNews.map((item, i) => (
+          <a href={item.url} class="group flex flex-col gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-[8px] font-bold text-gold bg-linear-to-r from-navy-700 via-navy-600 to-navy-500 px-1.5 py-0.5 rounded-sm uppercase tracking-wider">{item.category}</span>
+              <span class="text-[8px] font-medium text-navy-400 uppercase tracking-widest">{item.date}</span>
+            </div>
+            <h4 class="text-sm font-bold text-navy-800 leading-snug group-hover:text-gold transition-colors">{item.title}</h4>
+          </a>
+        ))
+      }
+    </div>
+  </div> -->
+
+  <!-- Widget: Ad Slot (Small Square) -->
+  {
+    /*
+  <div class="bg-cream border-2 border-dashed border-navy-100 rounded-2xl h-64 flex flex-col items-center justify-center p-5 text-center reveal delay-200">
+    <span class="text-sm font-bold text-navy-300 uppercase tracking-widest mb-2">Space Iklan 300x250</span>
+    <p class="text-navy-400 text-xs italic">Hubungi kami untuk pemasangan iklan</p>
+  </div>
+  */
+  }
+
+  <!-- Widget: Newsletter -->
+  {
+    /*
+  <div
+    class="bg-linear-to-r from-navy-700 via-navy-600 to-navy-500 rounded-2xl p-5 text-white relative overflow-hidden reveal delay-300"
+  >
+    <div
+      class="absolute top-0 right-0 w-32 h-32 bg-gold/5 rounded-full -mr-16 -mt-16 blur-3xl"
+    >
+    </div>
+    <h3 class="text-lg font-bold mb-2">Newsletter</h3>
+    <p class="text-white/50 text-xs mb-6 leading-relaxed">
+      Dapatkan update berita pers terbaru langsung di email Anda setiap hari.
+    </p>
+    <div class="flex flex-col gap-3">
+      <input
+        type="email"
+        placeholder="Email Anda..."
+        class="bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-xs focus:ring-1 focus:ring-gold outline-none transition-all"
+      />
+      <button
+        class="w-full border-2 border-gold text-white hover:bg-gold hover:text-navy-950 px-6 py-3 rounded-lg text-xs font-black uppercase tracking-widest transition-all shadow-lg shadow-gold/10"
+        >Berlangganan</button
+      >
+    </div>
+  </div>
+  */
+  }
+
+  <!-- Widget: Categories -->
+  <!-- <div class="reveal delay-400">
+    <h3 class="text-sm font-black uppercase tracking-[0.2em] text-navy-900 mb-6 flex items-center gap-3">
+      Kategori
+      <div class="h-px bg-navy-100 flex-1"></div>
+    </h3>
+    <div class="flex flex-wrap gap-2">
+      {
+        categories.map((cat) => (
+          <a href="#" class="px-3 py-1.5 bg-white border border-navy-100 rounded-full text-[10px] font-bold text-navy-700 hover:border-gold hover:text-gold transition-all flex items-center gap-2">
+            {cat.name}
+            <span class="text-[8px] text-navy-300">{cat.count}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div> -->
+
+  <!-- Widget: Visi Misi -->
+  <VisiMisiWidget />
+</aside>

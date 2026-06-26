@@ -1,0 +1,45 @@
+---
+import NewsCategory from './NewsCategory.astro';
+
+const mockPressReleases = [
+  {
+    title: 'PWI Pusat Gelar Uji Kompetensi Wartawan Angkatan ke-45 di 5 Provinsi',
+    excerpt: 'Kegiatan UKW ini diselenggarakan secara serentak di 5 provinsi dengan total peserta mencapai 200 wartawan dari berbagai media, sebagai upaya peningkatan profesionalisme.',
+    date: '12 Maret 2026',
+    image: '/images/gallery-1.png',
+    url: '/berita/detail'
+  },
+  {
+    title: 'Pernyataan Sikap PWI Terkait Ancaman Kebebasan Pers Nasional',
+    excerpt: 'PWI mengecam keras tindakan intimidasi dan upaya pembungkaman yang dialami oleh sejumlah jurnalis saat meliput investigasi lingkungan.',
+    date: '10 Maret 2026',
+    image: '/images/news-1.png',
+    url: '/berita/detail'
+  },
+  {
+    title: 'Audiensi Pengurus PWI dengan Kementerian Kominfo',
+    excerpt: 'Membahas regulasi baru terkait ekosistem media digital dan keberlanjutan bisnis media lokal di tengah gempuran platform global.',
+    date: '8 Maret 2026',
+    image: '/images/news-2.png',
+    url: '/berita/detail'
+  },
+  {
+    title: 'Pengumuman Pemenang Anugerah Jurnalistik Adinegoro 2026',
+    excerpt: 'Berikut adalah daftar lengkap karya jurnalistik terbaik yang memenangkan penghargaan bergengsi Adinegoro tahun ini dari berbagai kategori liputan.',
+    date: '5 Maret 2026',
+    image: '/images/gallery-2.png',
+    url: '/berita/detail'
+  }
+];
+---
+
+<div class="relative w-full bg-cream/30">
+  <NewsCategory 
+    title="Siaran Pers" 
+    category="Siaran Pers" 
+    layout="editorial" 
+    theme="light"
+    items={mockPressReleases} 
+    viewAllUrl="/berita?category=siaran-pers" 
+  />
+</div>

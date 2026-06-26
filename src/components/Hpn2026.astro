@@ -1,0 +1,42 @@
+---
+import NewsCategory from './NewsCategory.astro';
+
+const mockHPN = [
+  {
+    title: 'Puncak Peringatan Hari Pers Nasional 2026 Berlangsung Meriah',
+    excerpt: 'Dihadiri langsung oleh Presiden dan sejumlah menteri kabinet, HPN 2026 mengangkat tema "Pers Sehat, Demokrasi Kuat" di ibukota negara baru.',
+    date: '9 Februari 2026',
+    image: '/images/news-3.png',
+    url: '/berita/detail'
+  },
+  {
+    title: 'Konvensi Media Massa HPN 2026 Hasilkan Deklarasi Kebebasan Pers',
+    excerpt: 'Para pemimpin redaksi dan tokoh pers menyepakati resolusi bersama untuk menjaga independensi jurnalisme di tahun politik.',
+    date: '8 Februari 2026',
+    image: '/images/gallery-3.png',
+    url: '/berita/detail'
+  },
+  {
+    title: 'Pameran Jurnalistik Nusantara Sedot Perhatian Ribuan Pengunjung',
+    excerpt: 'Menampilkan sejarah perkembangan pers di Indonesia dari masa kolonial hingga era digitalisasi mutakhir.',
+    date: '7 Februari 2026',
+    image: '/images/gallery-1.png',
+    url: '/berita/detail'
+  }
+];
+---
+
+<div class="relative w-full bg-linear-to-r from-navy-700 via-navy-600 to-navy-500 overflow-hidden">
+  <!-- Dark minimal pattern background for HPN Section -->
+  <div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 0); background-size: 32px 32px;"></div>
+  <div class="absolute inset-0 bg-gradient-to-bl from-gold/5 via-navy-950 to-navy-950 pointer-events-none"></div>
+  
+  <NewsCategory 
+    title="Harmoni HPN 2026" 
+    category="HPN 2026" 
+    layout="heroic" 
+    theme="dark"
+    items={mockHPN} 
+    viewAllUrl="/berita?category=hpn-2026" 
+  />
+</div>

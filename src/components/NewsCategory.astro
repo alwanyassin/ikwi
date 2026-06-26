@@ -1,0 +1,143 @@
+---
+import { Image } from 'astro:assets';
+
+export interface NewsItem {
+  title: string;
+  excerpt: string;
+  date: string;
+  image: string;
+  url: string;
+}
+
+export interface Props {
+  title: string;
+  category: string;
+  layout?: 'editorial' | 'heroic';
+  theme?: 'light' | 'dark';
+  items: NewsItem[];
+  viewAllUrl?: string;
+  reversed?: boolean;
+}
+
+const { 
+  title, 
+  category, 
+  layout = 'editorial',
+  theme = 'light',
+  items, 
+  viewAllUrl = '#',
+  reversed = false 
+} = Astro.props;
+
+// Ensure we have enough items based on layout
+const displayItems = items.slice(0, layout === 'editorial' ? 4 : 5);
+const featured = displayItems[0];
+const rest = displayItems.slice(1);
+
+const sectionClass = theme === 'dark' ? 'bg-transparent text-white' : 'bg-white';
+const titleClass = theme === 'dark' ? 'text-white' : 'text-navy-900';
+const dividerClass = theme === 'dark' ? 'border-white/10' : 'border-navy-100';
+const subtitleClass = theme === 'dark' ? 'text-white/60' : 'text-navy-500';
+const itemTitleClass = theme === 'dark' ? 'text-white' : 'text-navy-900';
+const hoverBgClass = theme === 'dark' ? 'hover:bg-white/5' : 'hover:bg-gold/5';
+const viewAllBorderClass = theme === 'dark' ? 'border-white/20 text-white hover:border-gold' : 'border-navy-100 text-navy-500 hover:border-gold';
+---
+
+<div class="relative z-10">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 md:mb-14 reveal">
+      <div>
+        <span class="text-gold font-bold tracking-[0.2em] text-[10px] md:text-xs uppercase block mb-2 md:mb-3 flex items-center gap-2">
+          <span class="w-1.5 h-1.5 md:w-2 md:h-2 bg-gold inline-block rounded-tl-sm rounded-br-sm md:rounded-tl-md md:rounded-br-md"></span>
+          KATEGORI
+        </span>
+        <h2 class={`text-3xl md:text-5xl font-extrabold tracking-tight ${titleClass}`}>{title}</h2>
+      </div>
+      <a href={viewAllUrl} class={`text-[10px] md:text-xs font-bold uppercase tracking-widest transition-all flex items-center justify-center gap-2 group py-2 md:py-2.5 px-4 md:px-5 border rounded-full self-start md:self-auto ${viewAllBorderClass} ${hoverBgClass}`}>
+        Lihat Semua {category}
+        <svg class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+      </a>
+    </div>
+
+    {layout === 'editorial' && featured && (
+      <div class={`flex flex-col lg:flex-row gap-8 lg:gap-12 ${reversed ? 'lg:flex-row-reverse' : ''}`}>
+        <!-- Featured Article -->
+        <article class="lg:w-7/12 group relative reveal min-h-[300px]">
+          <a href={featured.url} class="block overflow-hidden rounded-2xl md:rounded-3xl relative aspect-[4/3] lg:aspect-auto lg:h-full shadow-lg">
+            <Image width="600" height="450" src={featured.image} alt={featured.title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 absolute inset-0" />
+            <div class="absolute inset-x-0 bottom-0 h-4/5 bg-gradient-to-t from-navy-950 via-navy-900/40 to-transparent"></div>
+            <div class="absolute bottom-0 left-0 right-0 p-6 md:p-10 z-10">
+              <div class="flex flex-wrap items-center gap-3 mb-3 md:mb-4">
+                <span class="bg-gold text-navy-950 text-[9px] md:text-[10px] font-bold px-2 md:px-3 py-1 tracking-widest uppercase rounded-sm z-20 shadow-sm">{category}</span>
+                <time class="text-white/80 text-[10px] md:text-xs font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>{featured.date}</time>
+              </div>
+              <h3 class="text-xl md:text-3xl lg:text-4xl font-extrabold text-white mb-2 md:mb-3 leading-tight group-hover:text-gold transition-colors">{featured.title}</h3>
+              <p class="text-white/70 text-xs md:text-base line-clamp-2 md:line-clamp-3 max-w-xl">{featured.excerpt}</p>
+            </div>
+          </a>
+        </article>
+
+        <!-- Side List -->
+        <div class="lg:w-5/12 flex flex-col gap-6 md:gap-0 md:justify-between">
+          {rest.map((item, index) => (
+            <article class={`group flex gap-4 md:gap-6 reveal delay-${(index + 1) * 100} ${index !== rest.length - 1 ? `border-b ${dividerClass} pb-6 md:pb-8` : ''}`}>
+              <a href={item.url} class="w-24 md:w-32 flex-shrink-0 overflow-hidden rounded-xl aspect-square relative shadow-md">
+                <Image width="400" height="400" src={item.image} alt={item.title} class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 absolute inset-0" />
+                <div class="absolute inset-0 bg-navy-900/10 group-hover:bg-transparent transition-colors duration-300"></div>
+              </a>
+              <div class="flex-col justify-center flex py-1">
+                <time class={`text-[10px] md:text-xs font-semibold mb-1 md:mb-2 flex items-center gap-1.5 uppercase tracking-wider ${theme === 'dark' ? 'text-gold' : 'text-gold'}`}>
+                  {item.date}
+                </time>
+                <h3 class={`text-sm md:text-lg font-bold leading-snug group-hover:text-gold transition-colors line-clamp-2 md:line-clamp-3 mb-2 ${itemTitleClass}`}>
+                  <a href={item.url} class="before:absolute before:inset-0 md:before:relative">{item.title}</a>
+                </h3>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {layout === 'heroic' && featured && (
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6">
+        <!-- Main Large Featured -->
+        <article class="md:col-span-8 group relative rounded-2xl md:rounded-[2rem] overflow-hidden reveal min-h-[350px] md:min-h-[500px] shadow-xl">
+          <a href={featured.url} class="block w-full h-full absolute inset-0">
+            <Image width="600" height="450" src={featured.image} alt={featured.title} class="w-full h-full object-cover absolute inset-0 group-hover:scale-105 transition-transform duration-1000" />
+            <div class="absolute inset-x-0 bottom-0 h-4/5 bg-gradient-to-t from-navy-950 via-navy-950/80 to-transparent"></div>
+            
+            <div class="absolute inset-0 p-5 md:p-10 flex flex-col justify-end">
+              <div class="mb-3 md:mb-4 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-500 opacity-0 group-hover:opacity-100 hidden md:block">
+                <span class="bg-white/10 backdrop-blur-md text-white border border-white/20 text-[10px] font-bold px-3 py-1 tracking-widest uppercase rounded-full">{category}</span>
+              </div>
+              <h3 class="text-2xl md:text-4xl lg:text-5xl font-extrabold text-white mb-2 md:mb-4 leading-[1.1] group-hover:text-gold transition-colors shadow-sm">{featured.title}</h3>
+              <p class="text-white/80 text-xs md:text-base mb-4 md:mb-6 line-clamp-2 max-w-2xl">{featured.excerpt}</p>
+              
+              <div class="flex items-center gap-3 text-[10px] md:text-xs font-semibold text-gold tracking-widest uppercase mt-auto md:mt-0">
+                <span>{featured.date}</span>
+                <span class="w-1 md:w-1.5 h-1 md:h-1.5 rounded-full bg-gold"></span>
+                <span class="flex items-center gap-1 group-hover:translate-x-2 transition-transform">Baca Selengkapnya <svg class="w-3.5 h-3.5 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg></span>
+              </div>
+            </div>
+          </a>
+        </article>
+
+        <!-- Right Side Stack -->
+        <div class="md:col-span-4 flex flex-col gap-4 md:gap-6">
+          {rest.slice(0, 2).map((item, index) => (
+            <article class={`group relative rounded-xl md:rounded-2xl overflow-hidden shadow-lg h-[180px] md:h-[calc(50%-0.75rem)] reveal delay-${(index + 1) * 100}`}>
+              <a href={item.url} class="block w-full h-full absolute inset-0">
+                <Image width="400" height="400" src={item.image} alt={item.title} class="w-full h-full object-cover absolute inset-0 group-hover:scale-110 transition-transform duration-700" />
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/95 via-navy-950/50 to-transparent"></div>
+                <div class="absolute inset-0 p-4 md:p-6 flex flex-col justify-end">
+                  <span class="text-gold text-[8px] md:text-[9px] font-bold tracking-[0.15em] uppercase mb-1.5 flex items-center gap-1.5"><span class="w-1 h-1 bg-gold rounded-full"></span>{item.date}</span>
+                  <h3 class="text-sm md:text-lg font-bold text-white leading-snug group-hover:text-gold transition-colors line-clamp-3">{item.title}</h3>
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>

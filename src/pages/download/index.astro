@@ -1,0 +1,194 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+type Document = {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  link: string;
+  category: "Regulasi" | "Panduan" | "Materi" | "Aset";
+};
+
+const documents: Document[] = [
+  {
+    id: "uu-pers",
+    title: "UU Pers No. 40 Tahun 1999",
+    description:
+      "Undang-Undang tentang Pers yang mengatur prinsip, ketentuan, dan hak serta kewajiban pers di Indonesia.",
+    icon: "document",
+    link: "/files/uu-pers-40-1999.pdf",
+    category: "Regulasi",
+  },
+  {
+    id: "pd-pwi",
+    title: "Peraturan Dasar (PD) PWI",
+    description:
+      "Konstitusi dasar organisasi yang mengatur asas, tujuan, dan struktur Persatuan Wartawan Indonesia.",
+    icon: "book",
+    link: "/files/pd-pwi.pdf",
+    category: "Regulasi",
+  },
+  {
+    id: "prt-pwi",
+    title: "Peraturan Rumah Tangga (PRT) PWI",
+    description:
+      "Aturan pelaksanaan yang merinci ketentuan-ketentuan dalam Peraturan Dasar PWI.",
+    icon: "book-open",
+    link: "/files/prt-pwi.pdf",
+    category: "Regulasi",
+  },
+  {
+    id: "kode-etik",
+    title: "Kode Etik Jurnalistik (KEJ)",
+    description:
+      "Pedoman etika dan moral yang wajib dipatuhi oleh wartawan dalam melaksanakan tugas jurnalistiknya.",
+    icon: "shield-check",
+    link: "/files/kode-etik-jurnalistik.pdf",
+    category: "Panduan",
+  },
+  {
+    id: "kode-perilaku",
+    title: "Kode Perilaku Wartawan PWI",
+    description:
+      "Panduan perilaku dan sikap profesional bagi anggota PWI dalam berinteraksi dengan publik dan narasumber.",
+    icon: "user-check",
+    link: "/files/kode-perilaku-wartawan.pdf",
+    category: "Panduan",
+  },
+  {
+    id: "logo-pwi",
+    title: "Download Logo PWI",
+    description:
+      "Kumpulan logo resmi PWI dalam berbagai format (PNG, JPG, Vector) untuk kebutuhan publikasi.",
+    icon: "image",
+    link: "/branding/logo-pwi-kit.zip",
+    category: "Aset",
+  },
+  {
+    id: "materi-seminar",
+    title: "Materi Seminar/Pelatihan PWI",
+    description:
+      "Arsip materi presentasi dari berbagai seminar dan pelatihan jurnalistik yang diadakan oleh PWI.",
+    icon: "presentation-chart-bar", // Mapping to a fitting icon
+    link: "/files/materi-seminar.zip",
+    category: "Materi",
+  },
+];
+---
+
+<PageLayout 
+  title="Dokumen Resmi PWI" 
+  description="Pusat unduhan dokumen resmi PWI: Kode Etik Jurnalistik, Peraturan Dasar, Peraturan Rumah Tangga, dan aset organisasi lainnya."
+  pageHeader="Dokumen Resmi" 
+  schema={JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "name": "Dokumen Resmi PWI",
+      "description": "Pusat unduhan dokumen resmi Persatuan Wartawan Indonesia — regulasi, panduan, dan aset organisasi.",
+      "url": Astro.url.href,
+      "inLanguage": "id-ID",
+      "isPartOf": { "@type": "WebSite", "name": "Persatuan Wartawan Indonesia", "url": Astro.url.origin }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Beranda", "item": Astro.url.origin },
+        { "@type": "ListItem", "position": 2, "name": "Dokumen Resmi" }
+      ]
+    }
+  ]
+})}>
+  <article
+    class="bg-white rounded-4xl p-6 md:p-10 shadow-sm border border-navy-100/50 reveal min-w-0"
+  >
+    <div
+      class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6"
+    >
+      <div class="max-w-xl">
+        <h2
+          class="text-2xl md:text-3xl font-black text-navy-900 mb-4 tracking-tight"
+        >
+          Pusat Unduhan
+        </h2>
+        <p class="text-navy-400 leading-relaxed text-sm md:text-base">
+          Akses dan unduh berbagai dokumen resmi Persatuan Wartawan Indonesia,
+          mulai dari peraturan dasar, panduan jurnalistik, hingga surat
+          keputusan kepengurusan.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <select
+          class="bg-cream border border-navy-100 text-navy-900 text-xs font-bold uppercase tracking-widest rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-gold appearance-none shadow-sm cursor-pointer"
+        >
+          <option>Semua Kategori</option>
+          <option>Regulasi</option>
+          <option>Panduan</option>
+          <option>Keputusan</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      {
+        documents.map((doc, i) => (
+          <a
+            href="#"
+            class={`group flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 p-5 rounded-2xl border border-navy-100/50 hover:border-gold hover:shadow-md bg-white transition-all reveal delay-${(i % 5) * 100}`}
+          >
+            <div class="flex items-start gap-4 flex-1 min-w-0">
+              <div class="w-12 h-12 rounded-xl bg-navy-50 flex items-center justify-center shrink-0 group-hover:bg-gold/20 transition-colors">
+                <svg
+                  class="w-6 h-6 text-navy-400 group-hover:text-gold transition-colors"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
+                </svg>
+              </div>
+              <div class="flex-1 min-w-0">
+                <h3 class="text-base font-bold text-navy-900 leading-snug group-hover:text-gold transition-colors line-clamp-2 mb-1.5">
+                  {doc.title}
+                </h3>
+                <div class="flex flex-wrap items-center gap-2 text-[10px] md:text-[11px] text-navy-400 uppercase tracking-widest font-medium">
+                  <span class="text-gold font-bold">{doc.category}</span>
+                  {/* <span class="w-1 h-1 bg-navy-100 rounded-full"></span>
+                 <span>{doc.date}</span>
+                 <span class="w-1 h-1 bg-navy-100 rounded-full hidden md:block"></span>
+                 <span class="hidden md:block">{doc.size}</span> */}
+                </div>
+              </div>
+            </div>
+
+            <div class="shrink-0 flex items-center justify-end">
+              <button class="flex items-center gap-2 px-4 py-3 bg-navy-50 group-hover:bg-gold text-navy-900 text-xs font-bold uppercase tracking-widest rounded-xl transition-colors shadow-sm w-full justify-center md:w-auto">
+                Unduh
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                  />
+                </svg>
+              </button>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </article>
+</PageLayout>

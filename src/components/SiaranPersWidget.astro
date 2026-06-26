@@ -1,0 +1,76 @@
+---
+import { formatDate, urlArticle } from "@/lib/helper";
+import { getPostsByCategory, type Post } from "@/lib/postService";
+import { getSiteIdByHostname } from "@/lib/siteService";
+
+// SiaranPersWidget - Compact sidebar widget for press releases
+
+const hostname =
+  Astro.url.hostname == "localhost"
+    ? import.meta.env.DOMAIN
+    : Astro.url.hostname.replace("www.", "");
+const siteId = await getSiteIdByHostname(hostname);
+let posts: Post[] = []; // Default to slug if no posts found to get name from
+
+if (siteId) {
+  try {
+    // Fetch one extra post to check if there is a next page
+    const fetchedPosts = await getPostsByCategory(siteId, "siaran-pers", 0, 3);
+
+    if (fetchedPosts.length > 0) {
+      posts = fetchedPosts;
+    }
+  } catch (error) {
+    console.error("Error fetching posts by category:", error);
+  }
+}
+---
+
+<div class="reveal">
+  <h3
+    class="text-sm font-black uppercase tracking-[0.2em] text-navy-900 mb-4 flex items-center gap-3"
+  >
+    Siaran Pers
+    <div class="h-px bg-navy-100 flex-1"></div>
+  </h3>
+
+  <div class="space-y-1">
+    {
+      posts.map((item, i) => (
+        <a
+          href={urlArticle(item.id, item.slug, item.category.slug)}
+          class="group block py-1"
+        >
+          <div class="flex items-center gap-3 mb-1.5">
+            <div class="w-1.5 h-1.5 rounded-full bg-navy-200 group-hover:bg-gold transition-colors" />
+            <span class="text-[9px] font-bold text-navy-300 uppercase tracking-widest">
+              {formatDate(item.publishedAt.toString())}
+            </span>
+          </div>
+          <h4 class="text-base font-bold text-navy-800 leading-snug group-hover:text-gold transition-colors pl-4 border-l border-navy-50 group-hover:border-gold/30 line-clamp-3">
+            {item.title}
+          </h4>
+        </a>
+      ))
+    }
+  </div>
+
+  <a
+    href="/siaran-pers"
+    class="mt-6 flex items-center justify-center gap-2 py-3 px-4 border-2 border-gold text-navy-900 hover:bg-gold hover:text-navy-950 text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-md hover:shadow-lg group"
+  >
+    Semua Siaran Pers
+    <svg
+      class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+    </svg>
+  </a>
+</div>

@@ -1,0 +1,63 @@
+---
+import { formatDate, uriImage, urlArticle } from "@/lib/helper";
+import { getPostsByCategory, type Post } from "@/lib/postService";
+import { getSiteIdByHostname } from "@/lib/siteService";
+import { Image } from "astro:assets";
+const hostname = Astro.url.hostname == "localhost" ? import.meta.env.DOMAIN : Astro.url.hostname.replace("www.", "")
+const siteId = await getSiteIdByHostname(hostname);
+let posts: Post[] = []; // Default to slug if no posts found to get name from
+
+if (siteId) {
+  try {
+    // Fetch one extra post to check if there is a next page
+    const fetchedPosts = await getPostsByCategory(siteId, "opini", 0, 3);
+
+    if (fetchedPosts.length > 0) {
+      posts = fetchedPosts;
+    }
+  } catch (error) {
+    console.error("Error fetching posts by category:", error);
+  }
+}
+---
+
+<div class="reveal">
+  <h3 class="text-sm font-black uppercase tracking-[0.2em] text-navy-900 mb-4 flex items-center gap-3">
+    Opini
+    <div class="h-px bg-navy-100 flex-1"></div>
+  </h3>
+
+  <div class="space-y-1">
+    {posts.map((item, i) => (
+      <a href={urlArticle(item.id, item.slug, item.category.slug)} class="group block">
+        <div class="flex gap-4">
+          <!-- Author Photo -->
+          <div class="shrink-0">
+            <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-navy-50 group-hover:border-gold transition-all duration-500 shadow-sm relative">
+              <Image width="400" height="400" src={uriImage(item.image?.path, 400, 400)} alt={item.title} class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+            </div>
+          </div>
+
+          <!-- Content -->
+          <div class="flex-1">
+            <div class="flex flex-col gap-1 mb-2">
+              <span class="text-[10px] font-bold text-navy-900 uppercase tracking-wider">{item.authors[0].name}</span>
+              <span class="text-xs text-navy-300 font-medium uppercase">{formatDate(item.publishedAt.toString())}</span>
+            </div>
+            <h4 class="text-base font-bold text-navy-800 leading-snug group-hover:text-gold transition-colors line-clamp-2">
+              {item.title}
+            </h4>
+          </div>
+        </div>
+        {i !== posts.length - 1 && <div class="h-px bg-navy-50 w-full mt-4" />}
+      </a>
+    ))}
+  </div>
+
+  <a href="/opini" class="mt-8 flex items-center justify-center gap-2 py-3 px-4 border-2 border-gold hover:bg-gold hover:text-navy-950 text-navy-900 text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-sm hover:shadow-md group">
+    Lihat Semua Opini
+    <svg class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+    </svg>
+  </a>
+</div>

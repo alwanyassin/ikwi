@@ -1,0 +1,461 @@
+---
+import { getRegions } from "@/lib/regionService";
+import PageLayout from "../../layouts/PageLayout.astro";
+import { getMembers, type Member } from "@/lib/memberService";
+import { Image } from "astro:assets";
+import { statusLabel, uriImage } from "@/lib/helper";
+
+// Get query params
+const url = new URL(Astro.url);
+const searchQuery = url.searchParams.get("q");
+const provinceName = url.searchParams.get("province");
+const regencyName = url.searchParams.get("regency");
+const page = parseInt(url.searchParams.get("page") || "1");
+const limit = 10;
+const offset = (page - 1) * limit;
+
+// Fetch Provinces for filter
+const initialRegionsData = await getRegions(null);
+const provinces = initialRegionsData?.provinces || [];
+
+// Find selected province ID by name to fetch its regencies
+const selectedProvince = provinces.find((p) => p.name === provinceName);
+const provinceId = selectedProvince?.id || null;
+
+// Fetch Regencies if province is selected
+let regencies: any[] = [];
+if (provinceId) {
+  const regencyData = await getRegions(provinceId);
+  regencies = regencyData?.regencies || [];
+}
+
+// Always fetch members (with search if provided)
+let members: Member[] = [];
+let hasNextPage = false;
+
+const fetchedMembers = await getMembers(
+  searchQuery,
+  offset,
+  limit + 1,
+  provinceName,
+  regencyName,
+);
+
+if (fetchedMembers.length > limit) {
+  hasNextPage = true;
+  members = fetchedMembers.slice(0, limit);
+} else {
+  members = fetchedMembers;
+}
+---
+
+<PageLayout
+  title="Data Anggota - PWI"
+  description="Cari dan verifikasi data wartawan anggota Persatuan Wartawan Indonesia. Menampilkan daftar anggota dari seluruh daerah di Indonesia."
+  pageHeader="Data Anggota"
+  schema={JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: "Data Anggota PWI",
+        description: "Daftar anggota Persatuan Wartawan Indonesia.",
+        url: Astro.url.href,
+        inLanguage: "id-ID",
+        isPartOf: {
+          "@type": "WebSite",
+          name: "Persatuan Wartawan Indonesia",
+          url: Astro.url.origin,
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Beranda",
+            item: Astro.url.origin,
+          },
+          { "@type": "ListItem", position: 2, name: "Data Anggota" },
+        ],
+      },
+    ],
+  })}
+>
+  <!-- Elite Search & Filter Section -->
+  <div class="relative mb-12 reveal">
+    <!-- Background Glow Decor -->
+    <div
+      class="absolute -top-10 -left-10 w-40 h-40 bg-gold/10 rounded-full blur-3xl -z-10"
+    >
+    </div>
+    <div
+      class="absolute -bottom-10 -right-10 w-40 h-40 bg-navy-600/10 rounded-full blur-3xl -z-10"
+    >
+    </div>
+
+    <div
+      class="bg-linear-to-r from-navy-700 via-navy-600 to-navy-500 rounded-[2.5rem] p-1 shadow-2xl border border-white/5 overflow-hidden"
+    >
+      <!-- Top Branding Bar -->
+      <div
+        class="px-8 py-4 bg-white/5 border-b border-white/5 flex items-center justify-between"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="w-8 h-8 rounded-lg bg-gold flex items-center justify-center shadow-lg shadow-gold/20"
+          >
+            <svg
+              class="w-5 h-5 text-navy-950"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              ><path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.5"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg
+            >
+          </div>
+          <h2 class="text-white font-black uppercase tracking-[0.2em] text-xs">
+            Form Pencarian Anggota
+          </h2>
+        </div>
+      </div>
+
+      <!-- Main Form Area -->
+      <form class="p-4 md:p-6 lg:p-8">
+        <div
+          class="flex flex-col lg:flex-row items-stretch gap-4 bg-navy-900/50 p-3 rounded-3xl border border-white/5"
+        >
+          <!-- Primary Query Input -->
+          <div class="flex-1 relative group">
+            <input
+              type="text"
+              id="search"
+              name="q"
+              placeholder="Nama atau No. Anggota PWI"
+              class="w-full bg-transparent text-white rounded-xl pl-2 pr-4 py-5 focus:bg-white/5 outline-none transition-all placeholder:text-white/20 font-bold text-base md:text-sm"
+            />
+          </div>
+
+          <!-- Vertical Divider (Desktop) -->
+          <div class="hidden lg:block w-px bg-white/10 my-2"></div>
+
+          <!-- Location Cluster -->
+          <div class="flex flex-col md:flex-row items-center gap-3 lg:w-[45%]">
+            <!-- Province Select -->
+            <div class="w-full relative group">
+              <select
+                id="province"
+                name="province"
+                class="w-full bg-transparent text-white rounded-xl pl-4 pr-10 py-5 focus:bg-white/5 outline-none transition-all appearance-none font-bold text-sm cursor-pointer"
+              >
+                <option value="" class="bg-navy-950">Semua Provinsi</option>
+                {
+                  provinces.map((prov) => (
+                    <option value={prov.name} class="bg-navy-950">
+                      {prov.name}
+                    </option>
+                  ))
+                }
+              </select>
+              <div
+                class="absolute inset-y-0 right-4 flex items-center pointer-events-none text-white/30 group-hover:text-gold transition-colors"
+              >
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  ><path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2.5"
+                    d="M19 9l-7 7-7-7"></path></svg
+                >
+              </div>
+            </div>
+
+            <!-- Horizontal Divider (Mobile/Tab) -->
+            <div class="md:w-px md:h-6 bg-white/10 w-full h-px"></div>
+
+            <!-- City Select -->
+            <div class="w-full relative group">
+              <select
+                id="city"
+                name="city"
+                class="w-full bg-transparent text-white rounded-xl pl-4 pr-10 py-5 focus:bg-white/5 outline-none transition-all appearance-none font-bold text-sm cursor-pointer"
+              >
+                <option value="" class="bg-navy-950">Semua Kota/Kab</option>
+                {
+                  regencies.map((city) => (
+                    <option value={city.name} class="bg-navy-950">
+                      {city.name}
+                    </option>
+                  ))
+                }
+              </select>
+              <div
+                class="absolute inset-y-0 right-4 flex items-center pointer-events-none text-white/30 group-hover:text-gold transition-colors"
+              >
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  ><path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2.5"
+                    d="M19 9l-7 7-7-7"></path></svg
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="shrink-0 flex items-center">
+            <button
+              type="submit"
+              class="w-full lg:w-auto border-2 border-gold text-white hover:bg-gold hover:text-navy-950 font-black uppercase tracking-[0.15em] py-5 px-10 rounded-xl transition-all shadow-xl hover:shadow-gold/30 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-3 text-xs"
+            >
+              Cari Data
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                ><path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="3"
+                  d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg
+              >
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Results Table -->
+  <div class="mb-6 flex justify-between items-end reveal delay-100">
+    <h3 class="text-base font-bold text-navy-900">
+      Menampilkan <span class="text-gold">12</span> dari <span
+        class="text-navy-400">14.502</span
+      > anggota
+    </h3>
+  </div>
+
+  <div
+    class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-navy-100/50 overflow-hidden reveal delay-200"
+  >
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse min-w-[800px]">
+        <thead class="bg-navy-50 text-navy-900 border-b border-navy-100/80">
+          <tr>
+            <th
+              class="py-5 px-6 font-black uppercase text-[10px] tracking-widest w-16 text-center"
+              >No</th
+            >
+            <th
+              class="py-5 px-6 font-black uppercase text-[10px] tracking-widest w-20 text-center"
+              >Profil</th
+            >
+            <th
+              class="py-5 px-6 font-black uppercase text-[10px] tracking-widest"
+              >Anggota</th
+            >
+            <th
+              class="py-5 px-6 font-black uppercase text-[10px] tracking-widest w-40 text-center"
+              >Status</th
+            >
+            <th
+              class="py-5 px-6 font-black uppercase text-[10px] tracking-widest w-64"
+              >Wilayah</th
+            >
+            <th
+              class="py-5 px-6 font-black uppercase text-[10px] tracking-widest w-32 text-center"
+              >Aksi</th
+            >
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-navy-50">
+          {
+            members.map((member, i) => (
+              <tr class="hover:bg-navy-50/30 transition-colors group">
+                <td class="py-4 px-6 text-center text-navy-400 font-bold text-sm">
+                  {(i + 1).toString().padStart(2, "0")}
+                </td>
+                <td class="py-4 px-6 grid grid-cols-2 w-80">
+                  <div class="w-12 h-12 rounded-full bg-navy-100 mx-auto overflow-hidden border-2 border-transparent group-hover:border-gold transition-colors shrink-0">
+                    <Image
+                      width="56"
+                      height="56"
+                      src={
+                        member.image
+                          ? uriImage(member.image, 56, 56)
+                          : "/images/avatar.jpg"
+                      }
+                      alt={member.name}
+                      class="w-full h-full object-cover"
+                      onerror="this.src='/images/avatar.jpg'; this.className='w-full h-full object-cover opacity-50'"
+                    />
+                  </div>
+                  <div>
+                    <h4
+                      class="font-bold text-navy-900 text-base leading-tight mb-1 group-hover:text-gold transition-colors"
+                      title={member.name}
+                    >
+                      {member.name}
+                    </h4>
+                    <p class="text-[11px] font-medium text-navy-500 font-mono tracking-wider">
+                      {member.membershipId || ""}
+                    </p>
+                  </div>
+                </td>
+                <td class="py-4 px-6">
+                  <span class="text-xs text-navy-500 flex items-center gap-1">
+                    {member.memberType}
+                  </span>
+                </td>
+                <td class="py-4 px-6 text-center">
+                  <span
+                    class={`inline-block text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-sm border ${
+                      member.membership?.status === "Utama"
+                        ? "bg-gold-50 text-gold-dark border-gold/30"
+                        : member.membership &&
+                            member.membership?.status === "REJECTED"
+                          ? "bg-navy-100 text-navy-600 border-navy-200"
+                          : "bg-gold text-navy-950 border-gold/20"
+                    }`}
+                  >
+                    {statusLabel(member.membership?.status)}
+                  </span>
+                </td>
+                <td class="py-4 px-6">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="text-sm font-bold text-navy-900">
+                      {(member.membership && member.membership.profession) ||
+                        "-"}
+                    </span>
+                    {/*
+                  <span class="text-xs text-navy-500 flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
+                    {member.city}
+                  </span>
+                  */}
+                  </div>
+                </td>
+                <td class="py-4 px-6 text-center">
+                  <a
+                    href={`/anggota/${member.id.replace("member:", "")}`}
+                    class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-navy-50 text-navy-400 hover:bg-gold hover:text-navy-950 transition-colors group/btn"
+                    title="Lihat Detail"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <>
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                        />
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                        />
+                      </>
+                    </svg>
+                  </a>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  {
+    (members.length > 0 || page > 1) && (
+      <div class="bg-gray-50 px-4 py-4 border-t border-gray-200 sm:px-6">
+        <div class="flex items-center justify-center gap-2 sm:gap-4">
+          <a
+            href={`?q=${searchQuery || ""}&province=${provinceName || ""}&regency=${regencyName || ""}&page=${page - 1}`}
+            class={`relative inline-flex items-center px-3 py-2 sm:px-4 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors ${page <= 1 ? "pointer-events-none opacity-50 shadow-none" : "shadow-sm"}`}
+            aria-label="Halaman Sebelumnya"
+          >
+            <svg
+              class="h-5 w-5 text-gray-400 sm:mr-2"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            <span class="hidden sm:inline">Sebelumnya</span>
+          </a>
+
+          <span class="inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-700 bg-white rounded-lg border border-gray-200 shadow-sm">
+            <span class="sm:hidden">Page- </span>
+            <span class="hidden sm:inline">Page-</span>
+            {page}
+          </span>
+
+          <a
+            href={`?q=${searchQuery || ""}&province=${provinceName || ""}&regency=${regencyName || ""}&page=${page + 1}`}
+            class={`relative inline-flex items-center px-3 py-2 sm:px-4 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors ${!hasNextPage ? "pointer-events-none opacity-50 shadow-none" : "shadow-sm"}`}
+            aria-label="Halaman Selanjutnya"
+          >
+            <span class="hidden sm:inline">Selanjutnya</span>
+            <svg
+              class="h-5 w-5 text-gray-400 sm:ml-2"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </a>
+        </div>
+      </div>
+    )
+  }
+  {
+    /*
+  <div class="mt-8 flex justify-center gap-2 reveal delay-500">
+    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg border border-navy-100 text-navy-400 hover:border-gold hover:text-gold transition-colors">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    </a>
+    <span class="w-10 h-10 flex items-center justify-center rounded-lg border-2 border-gold text-navy-900 font-black">1</span>
+    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg border border-navy-100 text-navy-600 font-bold hover:border-gold hover:text-gold transition-colors">2</a>
+    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg border border-navy-100 text-navy-600 font-bold hover:border-gold hover:text-gold transition-colors">3</a>
+    <span class="w-10 h-10 flex items-center justify-center text-navy-300">...</span>
+    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg border border-navy-100 text-navy-600 font-bold hover:border-gold hover:text-gold transition-colors">120</a>
+    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg border border-navy-100 text-navy-400 hover:border-gold hover:text-gold transition-colors">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    </a>
+  */
+  }
+</PageLayout>

@@ -1,0 +1,96 @@
+---
+// AgendaKegiatan - Standalone editorial agenda section
+const events = [
+  {
+    day: '23',
+    month: 'Des',
+    title: 'Menjaga Integritas Pers Indonesia',
+    date: '25 Desember 2022',
+    location: 'Jakarta Convention Center',
+  },
+  {
+    day: '02',
+    month: 'Des',
+    title: 'Agenda Kegiatan Calendar',
+    date: '25 Desember 2022',
+    location: 'Gedung PWI Pusat',
+  },
+  {
+    day: '16',
+    month: 'Jun',
+    title: 'Mengadakan Event Calabator',
+    date: '25 Desember 2022',
+    location: 'Balai Sarbini, Jakarta',
+  },
+  {
+    day: '08',
+    month: 'Mar',
+    title: 'Pelatihan Jurnalistik Digital',
+    date: '8 Maret 2023',
+    location: 'Hotel Mulia, Senayan',
+  },
+];
+---
+
+<div class="relative py-12">
+  <div class="relative z-10">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row items-start md:items-end justify-between mb-12 gap-4 reveal">
+      <div>
+        <span class="text-gold font-bold tracking-[0.2em] text-xs uppercase block mb-2">Mendatang</span>
+        <h2 class="text-2xl md:text-4xl font-bold text-white">Agenda Kegiatan</h2>
+      </div>
+      <a href="#" class="text-xs font-bold text-white/40 hover:text-gold uppercase tracking-widest transition-colors flex items-center gap-2 group">
+        Lihat Seluruh Agenda
+        <svg class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+      </a>
+    </div>
+
+    <!-- Events Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      {events.map((event, i) => (
+        <a
+          href="#"
+          class={`group relative bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] hover:border-gold/20 rounded-2xl p-6 transition-all duration-400 hover:-translate-y-1 hover:shadow-xl hover:shadow-gold/5 reveal delay-${(i + 1) * 100}`}
+        >
+          <!-- Gold accent line -->
+          <div class="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+
+          <!-- Date badge -->
+          <div class="flex items-center gap-4 mb-5">
+            <div class="bg-gold text-navy-950 text-center rounded-lg px-3 py-2.5 min-w-[60px] shadow-md shadow-gold/20 group-hover:shadow-gold/40 transition-shadow">
+              <div class="text-2xl font-black leading-none">{event.day}</div>
+              <div class="text-[10px] font-bold uppercase mt-0.5 opacity-80">{event.month}</div>
+            </div>
+            <div class="w-px h-10 bg-white/10"></div>
+            <span class="text-[10px] font-bold text-white/30 uppercase tracking-widest">Event</span>
+          </div>
+
+          <!-- Content -->
+          <h3 class="text-lg font-bold text-white leading-snug mb-3 group-hover:text-gold transition-colors">{event.title}</h3>
+          
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 text-xs text-white/30">
+              <svg class="w-3.5 h-3.5 text-gold/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span class="font-medium">{event.date}</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-white/30">
+              <svg class="w-3.5 h-3.5 text-gold/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span class="font-medium">{event.location}</span>
+            </div>
+          </div>
+
+          <!-- Arrow -->
+          <div class="absolute bottom-5 right-5 w-8 h-8 rounded-full bg-white/[0.04] flex items-center justify-center text-white/20 group-hover:text-gold group-hover:bg-gold/10 transition-all">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</div>

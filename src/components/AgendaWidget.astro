@@ -1,0 +1,102 @@
+---
+import type { Event } from "@/lib/eventService";
+import { getRecentEvents } from "@/lib/eventService";
+import { getSiteIdByHostname } from "@/lib/siteService";
+
+// AgendaWidget - Compact sidebar widget for upcoming events
+const hostname = Astro.url.hostname == "localhost" ? import.meta.env.DOMAIN : Astro.url.hostname.replace("www.", "")
+const siteId = await getSiteIdByHostname(hostname);
+let events: Event[] = [];
+
+if (siteId) {
+  events = await getRecentEvents(siteId);
+}
+
+function formatDate(startInput: Date | string, endInput?: Date | string) {
+  const date = new Date(startInput);
+  const day = date.getDate().toString().padStart(2, "0");
+  const monthYear = date.toLocaleDateString("id-ID", { month: "short", year: "numeric" }).toUpperCase();
+
+  const weekday = date.toLocaleDateString("id-ID", { weekday: "short" });
+  const startTime = date.toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  let time = "";
+
+  if (endInput) {
+    const endDate = new Date(endInput);
+    const endTime = endDate.toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZoneName: "short",
+    });
+    time = `${weekday}, ${startTime} - ${endTime}`;
+  } else {
+    time = date.toLocaleTimeString("id-ID", {
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZoneName: "short",
+    });
+  }
+
+  return { day, monthYear, time };
+}
+---
+
+<div class="reveal">
+  <h3 class="text-sm font-black uppercase tracking-[0.2em] text-navy-900 mb-4 flex items-center gap-3">
+    Agenda
+    <div class="h-px bg-navy-100 flex-1"></div>
+  </h3>
+
+  <div class="space-y-4">
+    {events.length > 0 ? events.map((event, i) => {
+
+            const startDate = new Date(event.start);
+            const endDate = event.end ? new Date(event.end) : null;
+            const date = new Date(event.start);
+            const day = date.getDate().toString().padStart(2, "0");
+            const month = date.toLocaleDateString("id-ID", { month: "short" }).toUpperCase();
+            const year = date.toLocaleDateString("id-ID", { year: "numeric" }).toUpperCase();
+            const cleanId = String(event.id).replace("event:", "");
+            const agendaUrl = `/agenda/${cleanId}/${event.slug}`;
+
+      return (
+        <a href={agendaUrl} class="group flex items-start gap-4">
+        <!-- Date Badge -->
+        <div class="shrink-0 w-12 h-14 bg-linear-to-r from-navy-700 via-navy-600 to-navy-500 rounded-lg flex flex-col items-center justify-center border border-white/5 shadow-md group-hover:shadow-gold/20 transition-all duration-300">
+          <span class="text-gold text-lg font-black leading-none">{day}</span>
+          <div class="flex flex-col items-center mt-0.5">
+            <span class="text-white text-[10px] font-bold uppercase tracking-widest">{month}</span>
+            <span class="text-gold text-[10px] font-bold">{year}</span>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="flex-1 py-0.5">
+          <h4 class="text-base font-bold text-navy-900 leading-tight mb-1 group-hover:text-gold transition-colors line-clamp-2">
+            {event.title}
+          </h4>
+          <div class="flex items-center gap-2 text-xs text-navy-400 font-medium uppercase tracking-wider">
+            <span>{event.location}</span>
+          </div>
+        </div>
+      </a>
+      )
+    }) : (
+        <div class="text-center py-12 bg-white rounded-lg shadow-sm">
+          <p class="text-gray-500 text-lg">Belum ada agenda terbaru.</p>
+        </div>
+      )}
+  </div>
+
+  <a href="/agenda" class="mt-6 flex items-center justify-center gap-2 py-3 px-4 border-2 border-gold text-navy-900 hover:bg-gold hover:text-navy-950 text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-md hover:shadow-lg group">
+    Seluruh Agenda
+    <svg class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+    </svg>
+  </a>
+</div>

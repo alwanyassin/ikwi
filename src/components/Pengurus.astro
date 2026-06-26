@@ -1,0 +1,67 @@
+---
+import { uriImage } from "@/lib/helper";
+import { getOrganizationAdministrators, type OrganizationAdministrator } from "@/lib/organizationService";
+import { getSiteIdByHostname } from "@/lib/siteService";
+import { Image } from "astro:assets";
+
+// Pengurus - Editorial Board Members (single polished layout)
+const {pengurus} = Astro.props
+
+// const hostname = Astro.url.hostname == "localhost" ? import.meta.env.DOMAIN : Astro.url.hostname.replace("www.", "")
+// const siteId = await getSiteIdByHostname(hostname);
+// let pengurus: OrganizationAdministrator[] = [];
+
+// if (siteId) {
+//   const allPengurus = await getOrganizationAdministrators(siteId);
+//   // Sort by position level/order if needed, assuming lower order is better
+//   pengurus = allPengurus
+//     .filter((p) => p.isActive)
+//     .sort((a, b) => {
+//       const levelDiff = (a.position.level ?? 99) - (b.position.level ?? 99);
+//       if (levelDiff !== 0) return levelDiff;
+//       return (a.position.order ?? 0) - (b.position.order ?? 0);
+//     })
+//     .slice(0, 6);
+// }
+---
+
+<div class="relative py-2">
+  <div class="relative z-10">
+    <!-- Header -->
+    <div class="text-center mb-4 reveal">
+      <!-- <span class="text-gold font-bold tracking-[0.3em] text-xs uppercase block mb-3">Kepengurusan</span> -->
+      <h2 class="text-3xl font-bold text-navy-900">
+        Susunan Pengurus Pusat PWI
+      </h2>
+      <div class="w-16 h-1 bg-gold mx-auto mt-6 rounded-full"></div>
+    </div>
+
+    <!-- Pengurus Grid -->
+    <div class="flex flex-wrap justify-center gap-x-6 md:gap-x-8 gap-y-8 px-4 md:px-8">
+      {pengurus.map((item: any, i: number) => (
+        <div class={`group relative flex flex-col items-center w-[150px] md:w-[170px] reveal delay-${(i + 1) * 100}`}>
+          <!-- Photo Circle -->
+          <div class="w-28 h-28 md:w-32 md:h-32 rounded-full border-[4px] border-gold/60 bg-navy-100 overflow-hidden z-10 shadow-lg shadow-navy-900/10 relative -mb-10 group-hover:-translate-y-2 group-hover:border-gold transition-all duration-400">
+            <Image width="400" height="400" src={uriImage(item.member.image, 400, 0)} alt={item.member.name} class="w-full h-full object-cover object-top" />
+          </div>
+          
+          <!-- Info Card -->
+          <div class="bg-white rounded-xl pt-14 pb-5 px-3 w-full text-center shadow-[0_8px_30px_rgba(0,0,0,0.06)] min-h-[120px] flex flex-col justify-between group-hover:shadow-[0_8px_30px_rgba(0,0,0,0.12)] transition-shadow border border-navy-50">
+            <h3 class="text-navy-900 font-bold text-sm md:text-base leading-tight mb-2 line-clamp-2 group-hover:text-gold transition-colors">{item.member.name}</h3>
+            <p class="text-navy-400 text-[9px] md:text-[10px] font-bold tracking-[0.15em] uppercase">{item.position.name}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- CTA -->
+  <div class="mt-6">
+    <a href="/pengurus" class="flex items-center justify-center gap-2 py-4 px-6 border-2 border-gold text-navy-900 hover:bg-gold hover:text-navy-950 text-xs font-black uppercase tracking-widest rounded-xl shadow-xl transition-colors">
+      Lihat Semua Pengurus
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+      </svg>
+    </a>
+  </div>
+  </div>
+</div>

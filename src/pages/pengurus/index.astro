@@ -1,0 +1,284 @@
+---
+import { getSiteIdByHostname } from "@/lib/siteService";
+import PageLayout from "../../layouts/PageLayout.astro";
+import { getOrganizationAdministrators, type OrganizationAdministrator } from "@/lib/organizationService";
+import { uriImage } from "@/lib/helper";
+import { Image } from "astro:assets";
+
+// Data Structure for all 39+ sections
+
+const hostname = Astro.url.hostname == "localhost" ? import.meta.env.DOMAIN : Astro.url.hostname.replace("www.", "")
+const siteId = await getSiteIdByHostname(hostname);
+let pengurus: OrganizationAdministrator[] = [];
+
+if (siteId) {
+  const allPengurus = await getOrganizationAdministrators(siteId);
+  pengurus = allPengurus
+    .filter((p) => p.isActive)
+    .sort((a, b) => {
+      const levelDiff = (a.position.level ?? 99) - (b.position.level ?? 99);
+      if (levelDiff !== 0) return levelDiff;
+      return (a.position.order ?? 0) - (b.position.order ?? 0);
+    });
+}
+
+// Group by level
+const levelGroups = pengurus.reduce(
+  (acc, p) => {
+    const level = p.position.level ?? 99;
+    if (!acc[level]) acc[level] = [];
+    acc[level].push(p);
+    return acc;
+  },
+  {} as Record<number, OrganizationAdministrator[]>
+);
+
+const sortedLevelKeys = Object.keys(levelGroups)
+  .map(Number)
+  .sort((a, b) => a - b);
+const sections = [
+  {
+    id: "pimpinan",
+    title: "Pimpinan Pusat",
+    layout: "featured",
+    members: [
+      { name: "Hendry Ch Bangun", title: "Ketua Umum", image: "/images/avatar.jpg" },
+      { name: "Sayid Iskandarsyah", title: "Sekretaris Jenderal", image: "/images/avatar.jpg" },
+      { name: "Marthen Selmac Snebak", title: "Bendahara Umum", image: "/images/avatar.jpg" },
+    ]
+  },
+  {
+    id: "dewan-penasihat",
+    title: "Dewan Penasihat",
+    layout: "grid",
+    members: [
+      { name: "Tokoh Senior 1", title: "Ketua", image: null },
+      { name: "Tokoh Senior 2", title: "Anggota", image: null },
+      { name: "Tokoh Senior 3", title: "Anggota", image: null },
+    ]
+  },
+  {
+    id: "dewan-kehormatan",
+    title: "Dewan Kehormatan",
+    layout: "grid",
+    members: [
+      { name: "H. Sasongko Tedjo", title: "Ketua", image: null },
+      { name: "H. Ilham Bintang", title: "Wakil Ketua", image: null },
+      { name: "H. Wina Armada S", title: "Sekretaris", image: null },
+    ]
+  },
+  {
+    id: "dewan-pakar",
+    title: "Dewan Pakar",
+    layout: "grid",
+    members: [
+      { name: "Pakar Media 1", title: "Ketua", image: null },
+      { name: "Pakar Media 2", title: "Anggota", image: null },
+    ]
+  },
+  {
+    id: "bidang-bidang",
+    title: "Bidang-Bidang",
+    layout: "compact-grid",
+    members: [
+      { name: "Nama Pengurus", title: "Bidang Organisasi", image: null },
+      { name: "Nama Pengurus", title: "Bidang Pembinaan Daerah", image: null },
+      { name: "Nama Pengurus", title: "Bidang Pendidikan", image: null },
+      { name: "Nama Pengurus", title: "Bidang Kerjasama dan Kemitraan", image: null },
+      { name: "Nama Pengurus", title: "Bidang Hubungan Luar Negeri", image: null },
+      { name: "Nama Pengurus", title: "Bidang Multimedia dan IT", image: null },
+      { name: "Nama Pengurus", title: "Bidang Media dan Penyiaran", image: null },
+      { name: "Nama Pengurus", title: "Bidang Pembelaan dan Pembinaan Hukum", image: null },
+    ]
+  },
+  {
+      id: "komisi-komisi",
+      title: "Komisi-Komisi",
+      layout: "compact-grid",
+      members: [
+          { name: "Nama Pengurus", title: "Komisi Pendidikan dan Pelatihan", image: null },
+          { name: "Nama Pengurus", title: "Komisi Kompetensi Wartawan", image: null },
+          { name: "Nama Pengurus", title: "Komisi Pemberdayaan Wartawan Perempuan", image: null },
+      ]
+  },
+  {
+    id: "departemen-departemen",
+    title: "Departemen-Departemen",
+    layout: "compact-grid",
+    members: [
+      { name: "Nama Pengurus", title: "Departemen Seni, Musik, Film, Dan Budaya", image: null },
+      { name: "Nama Pengurus", title: "Departemen TNI dan POLRI", image: null },
+      { name: "Nama Pengurus", title: "Departemen Hukum dan HAM", image: null },
+      { name: "Nama Pengurus", title: "Departemen Ekuin", image: null },
+      { name: "Nama Pengurus", title: "Departemen Parlemen", image: null },
+      { name: "Nama Pengurus", title: "Departemen Pangan dan Energi", image: null },
+      { name: "Nama Pengurus", title: "Departemen Kajian dan Litbang", image: null },
+      { name: "Nama Pengurus", title: "Departemen Humas", image: null },
+    ]
+  },
+  {
+    id: "jaringan",
+    title: "Jaringan & Lembaga",
+    layout: "compact-grid",
+    members: [
+      { name: "Nama Pengurus", title: "Jaringan Media", image: null },
+      { name: "Nama Pengurus", title: "Jaringan Media Sosial", image: null },
+      { name: "Nama Pengurus", title: "Jaringan Pewarta Foto", image: null },
+      { name: "Nama Pengurus", title: "Uji Kompetensi Wartawan (UKW)", image: null },
+      { name: "Nama Pengurus", title: "Sekolah Jurnalisme Indonesia (SJI)", image: null },
+      { name: "Nama Pengurus", title: "SIWO Pusat", image: null },
+    ]
+  },
+  {
+    id: "anugerah-satgas",
+    title: "Anugerah & Satgas Khusus",
+    layout: "compact-grid",
+    members: [
+      { name: "Nama Pengurus", title: "Anugerah Adinegoro", image: null },
+      { name: "Nama Pengurus", title: "Anugerah Seni dan Kebudayaan", image: null },
+      { name: "Nama Pengurus", title: "Konfederasi Wartawan Asean (CAJ)", image: null },
+      { name: "Nama Pengurus", title: "Anti Kekerasan Wartawan", image: null },
+      { name: "Nama Pengurus", title: "Satgas Anti HOAX", image: null },
+      { name: "Nama Pengurus", title: "PWI Peduli", image: null },
+    ]
+  },
+  {
+    id: "lainnya",
+    title: "Lembaga Lainnya",
+    layout: "compact-grid",
+    members: [
+      { name: "Nama Pengurus", title: "Aset", image: null },
+      { name: "Nama Pengurus", title: "Pers Pancasila", image: null },
+    ]
+  }
+];
+---
+
+<PageLayout 
+  title="Susunan Pengurus Pusat PWI" 
+  description="Susunan lengkap Pengurus Pusat Persatuan Wartawan Indonesia (PWI) masa bakti 2025-2030."
+  pageHeader="Susunan Pengurus" 
+  schema={JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "name": "Susunan Pengurus Pusat PWI",
+      "description": "Susunan kepengurusan Persatuan Wartawan Indonesia tingkat pusat masa bakti 2025-2030.",
+      "url": Astro.url.href,
+      "inLanguage": "id-ID",
+      "about": {
+        "@type": "Organization",
+        "name": "Persatuan Wartawan Indonesia",
+        "url": Astro.url.origin
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Beranda", "item": Astro.url.origin },
+        { "@type": "ListItem", "position": 2, "name": "Susunan Pengurus" }
+      ]
+    }
+  ]
+})}>
+  <div class="space-y-4 md:space-y-8 mb-20">
+    <!-- Header Intro -->
+    <div class="text-center max-w-3xl mx-auto reveal">
+      <h2 class="text-3xl md:text-4xl font-black text-navy-900 mb-4 tracking-tight uppercase">Masa Bakti 2025 - 2030</h2>
+      <div class="h-1.5 w-24 bg-gold mx-auto mb-6 rounded-full"></div>
+      <p class="text-navy-400 font-medium leading-relaxed">
+        Berikut adalah susunan kepengurusan Persatuan Wartawan Indonesia tingkat pusat hasil amanat Kongres Persatuan Tahun 2025 di Cikarang, Bekasi, Jawa Barat.
+      </p>
+    </div>
+
+    {sortedLevelKeys.map((level) => (
+      <section id={level.toString()} class="reveal">
+        <!-- Section Title -->
+        <div class="flex items-center gap-6 mb-10">
+          {/*
+          <h3 class="text-xl md:text-2xl font-black text-navy-950 uppercase tracking-[0.2em] whitespace-nowrap">
+            {level == 0 || level == 1 ? "Pimpinan Pusat" : ""}
+          </h3>
+          */}
+          <div class="h-px bg-navy-100 flex-1"></div>
+        </div>
+
+        <!-- Tiered Layout Logic -->
+        <div class={`grid gap-4 ${
+          level === 0 || level === 1 
+            ? 'grid-cols-1 md:grid-cols-3' 
+            : level === 2
+            ? 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+            : 'grid-cols-2 md:grid-cols-4 lg:grid-cols-5'
+        }`}>
+          {levelGroups[level].map((person, i) => (
+            <div class={`group flex flex-col bg-white border border-navy-50 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1 ${
+              level === 0 || level === 1 ? 'p-6' : 'p-4'
+            } ${ (level === 0 || level === 1) && i === 0 ? 'md:col-start-2' : '' }`}>
+              <!-- Profile Photo -->
+              <div class={`relative aspect-3/4 rounded-xl overflow-hidden bg-navy-50 mb-4 shadow-inner ${
+                level === 0 || level === 1 ? 'md:aspect-3/4' : ''
+              }`}>
+                {person.member.image ? (
+                  <Image width="400" height="400" src={uriImage(person.member.image, 400, 0)} alt={person.member.name} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                ) : (
+                  <div class="w-full h-full flex items-center justify-center bg-navy-100/50">
+                    <svg class="w-1/2 h-1/2 text-navy-200" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                  </div>
+                )}
+                <!-- Navy Overlay on hover -->
+                <div class="absolute inset-0 bg-navy-950/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+              </div>
+
+              <!-- Info -->
+              <div class="flex flex-col flex-1">
+                <h4 class={`font-black text-navy-900 leading-tight mb-1 group-hover:text-gold transition-colors ${
+                  level === 0 || level === 1 ? 'text-lg md:text-xl' : 'text-sm md:text-base'
+                }`}>
+                  {person.member.name}
+                </h4>
+                <p class={`font-bold text-navy-400 uppercase tracking-widest ${
+                  level === 0 || level === 1 ? 'text-[10px] md:text-xs' : 'text-[9px] md:text-[10px]'
+                }`}>
+                  {person.position.name}
+                </p>
+                {/*
+                {level === 1 && (
+                  <div class="mt-4 pt-4 border-t border-navy-50">
+                    <div class="flex items-center gap-2">
+                      <div class="w-1.5 h-1.5 rounded-full bg-gold"></div>
+                      <span class="text-[9px] font-black text-navy-900 uppercase tracking-widest">Pengurus Pusat Harian</span>
+                    </div>
+                  </div>
+                )}
+                */}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <!-- Footer Note -->
+    <div class="bg-linear-to-r from-navy-700 via-navy-600 to-navy-500 p-8 md:p-12 rounded-[2.5rem] text-center relative overflow-hidden reveal">
+      <div class="relative z-10">
+        <h3 class="text-white text-xl md:text-2xl font-black uppercase tracking-widest mb-4">Butuh Informasi Lebih Lengkap?</h3>
+        <p class="text-white/60 mb-8 max-w-2xl mx-auto text-sm md:text-base">
+          Untuk susunan kepengurusan lengkap hingga ke tingkat daerah dan surat keputusan resmi, silakan kunjungi halaman dokumen atau hubungi sekretariat pusat.
+        </p>
+        <div class="flex flex-wrap justify-center gap-4">
+          <a href="/dokumen" class="border-2 border-gold text-white hover:bg-gold hover:text-navy-950 px-8 py-3 rounded-full font-black uppercase tracking-widest text-xs transition-all flex items-center gap-2 group">
+            Lihat Dokumen Resmi
+            <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+          </a>
+        </div>
+      </div>
+      <!-- Decorative Ornaments -->
+      <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32"></div>
+      <div class="absolute bottom-0 left-0 w-48 h-48 bg-gold/5 rounded-full -ml-24 -mb-24"></div>
+    </div>
+  </div>
+</PageLayout>

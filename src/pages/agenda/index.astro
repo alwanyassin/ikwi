@@ -1,0 +1,165 @@
+---
+import { getSiteIdByHostname } from "@/lib/siteService";
+import PageLayout from "../../layouts/PageLayout.astro";
+import { getRecentEvents, type Event } from "@/lib/eventService";
+
+const hostname = Astro.url.hostname == "localhost" ? import.meta.env.DOMAIN : Astro.url.hostname.replace("www.", "")
+const siteId = await getSiteIdByHostname(hostname);
+let events: Event[] = [];
+
+// Pagination Logic
+const page = Number(Astro.url.searchParams.get("page")) || 1;
+const limit = 10;
+const offset = (page - 1) * limit;
+let hasNextPage = false;
+
+if (siteId) {
+  // Fetch limit + 1 to check if there are more items
+  const fetchedAgendas = await getRecentEvents(siteId, offset, limit + 1);
+  if (fetchedAgendas.length > limit) {
+    hasNextPage = true;
+    events = fetchedAgendas.slice(0, limit);
+  } else {
+    events = fetchedAgendas;
+  }
+}
+
+function formatDate(startInput: Date | string, endInput?: Date | string) {
+  const date = new Date(startInput);
+  const day = date.getDate().toString().padStart(2, "0");
+  const monthYear = date.toLocaleDateString("id-ID", { month: "short", year: "numeric" }).toUpperCase();
+
+  const weekday = date.toLocaleDateString("id-ID", { weekday: "short" });
+  const startTime = date.toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  let time = "";
+
+  if (endInput) {
+    const endDate = new Date(endInput);
+    const endTime = endDate.toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZoneName: "short",
+    });
+    time = `${weekday}, ${startTime} - ${endTime}`;
+  } else {
+    time = date.toLocaleTimeString("id-ID", {
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZoneName: "short",
+    });
+  }
+
+  return { day, monthYear, time };
+}
+---
+
+<PageLayout 
+  title="Agenda - PWI" 
+  description="Jadwal lengkap kegiatan resmi, rapat koordinasi, dan agenda penting Persatuan Wartawan Indonesia di seluruh wilayah."
+  pageHeader="Daftar Agenda PWI" 
+  schema={JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "name": "Daftar Agenda PWI",
+      "description": "Jadwal kegiatan dan agenda resmi Persatuan Wartawan Indonesia.",
+      "url": Astro.url.href,
+      "inLanguage": "id-ID",
+      "isPartOf": { "@type": "WebSite", "name": "Persatuan Wartawan Indonesia", "url": Astro.url.origin }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Beranda", "item": Astro.url.origin },
+        { "@type": "ListItem", "position": 2, "name": "Agenda" }
+      ]
+    }
+  ]
+})}>
+  {events.length > 0 ? <><div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {events.map((event, i) => {
+      const startDate = new Date(event.start);
+      const day = startDate.getDate().toString().padStart(2, "0");
+      const month = startDate.toLocaleDateString("id-ID", { month: "short" }).toUpperCase();
+      const year = startDate.toLocaleDateString("id-ID", { year: "numeric" }).toUpperCase();
+      const endDate = event.end ? new Date(event.end) : null;
+
+      const dateStr =
+        startDate.toLocaleDateString("id-ID", {
+          day: "numeric",
+                  month: "short",
+                }) + (endDate ? ` - ${endDate.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}` : "");
+
+              const timeStr =
+                startDate.toLocaleTimeString("id-ID", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }) + (endDate ? ` - ${endDate.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", year: "numeric" })}` : "");
+
+              const slug = event.slug;
+              const cleanId = String(event.id).replace("event:", "");
+              const eventUrl = `/agenda/${cleanId}/${slug}`;
+    return (
+      <a href={eventUrl} class={`group flex items-start gap-4 bg-white p-5 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 border border-navy-100/50 hover:border-gold/50 reveal delay-${(i % 4) * 100}`}>
+        <!-- Date Badge -->
+        <div class="shrink-0 w-16 h-20 bg-linear-to-r from-navy-700 via-navy-600 to-navy-500 rounded-xl flex flex-col items-center justify-center border border-white/5 shadow-md group-hover:bg-none group-hover:bg-gold transition-colors duration-300">
+          <span class="text-white group-hover:text-navy-950 text-2xl font-black leading-none mb-1">{day}</span>
+          <div class="flex flex-col items-center">
+            <span class="text-white/70 group-hover:text-navy-900 text-[10px] font-bold uppercase tracking-widest">{month}</span>
+            <span class="text-gold group-hover:text-navy-950 text-[10px] font-bold">{year}</span>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="flex-1 py-1">
+          <h4 class="text-lg font-bold text-navy-900 leading-snug mb-2 group-hover:text-gold transition-colors line-clamp-2">
+            {event.title}
+          </h4>
+          <div class="flex flex-col gap-1 text-[11px] text-navy-400 font-medium uppercase tracking-wider mb-2">
+            {/* <span class="flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>{formatDate(event.createdAt.toString())}</span> */}
+            <span class="flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>{event.location}</span>
+          </div>
+          {/* <p class="text-navy-900/60 text-xs line-clamp-2">{event.description}</p> */}
+        </div>
+      </a>
+    )}
+    )}
+  </div>
+
+  {/* Pagination Controls */}
+            <div class="flex justify-between items-center" data-aos="fade-up">
+              {page > 1 ? (
+                <a href={`/agenda?page=${page - 1}`} class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                  </svg>
+                  Sebelumnya
+                </a>
+              ) : (
+                <div />
+              )}
+
+              {hasNextPage && (
+                <a href={`/agenda?page=${page + 1}`} class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                  Selanjutnya
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </a>
+              )}
+            </div></> : (
+          <div class="text-center py-12 bg-gray-50 rounded-xl" data-aos="fade-in">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-gray-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <h3 class="text-lg font-medium text-gray-900">Belum ada agenda</h3>
+            <p class="text-gray-500 mt-1">Saat ini belum ada jadwal kegiatan yang tersedia.</p>
+          </div>
+        )}
+</PageLayout>

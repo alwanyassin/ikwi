@@ -1,0 +1,86 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+---
+
+<PageLayout 
+  title="Form Pengaduan Siber & Kode Etik" 
+  description="Layanan pengaduan pelanggaran kode etik jurnalistik dan sengketa pemberitaan media oleh Persatuan Wartawan Indonesia."
+  pageHeader="Form Pengaduan" 
+  schema={JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ContactPage",
+      "name": "Form Pengaduan PWI",
+      "description": "Kanal pengaduan pelanggaran kode etik jurnalistik dan sengketa pemberitaan media Persatuan Wartawan Indonesia.",
+      "url": Astro.url.href,
+      "inLanguage": "id-ID",
+      "isPartOf": { "@type": "WebSite", "name": "Persatuan Wartawan Indonesia", "url": Astro.url.origin }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Beranda", "item": Astro.url.origin },
+        { "@type": "ListItem", "position": 2, "name": "Pengaduan" }
+      ]
+    }
+  ]
+})}>
+  <article class="bg-white rounded-4xl p-6 md:p-10 shadow-sm border border-navy-100/50 reveal min-w-0">
+    <div class="mb-8">
+      <h2 class="text-3xl font-black text-navy-900 mb-4 tracking-tight">Kanal Pengaduan</h2>
+      <p class="text-navy-800 leading-relaxed max-w-2xl">Jika Anda menemukan indikasi pelanggaran kode etik jurnalistik oleh anggota PWI atau sengketa pemberitaan media, silakan sampaikan pengaduan melalui form berikut atau melalui kontak resmi Dewan Kehormatan.</p>
+    </div>
+
+    <!-- Alert Box -->
+    <div class="bg-cream/50 border border-gold/30 rounded-xl p-5 mb-10 flex gap-4">
+      <div class="text-gold shrink-0 mt-0.5">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      </div>
+      <div>
+        <h4 class="text-sm font-bold text-navy-900 mb-1">Tata Cara Pengaduan</h4>
+        <p class="text-xs text-navy-400 leading-relaxed">Pastikan Anda menyertakan bukti screenshot, link berita terkait, serta penjelasan kronologi yang jelas agar tim verifikasi dapat memproses pengaduan lebih cepat. Data identitas pelapor akan dijamin kerahasiaannya.</p>
+      </div>
+    </div>
+
+    <!-- Form Section -->
+    <form class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="flex flex-col gap-2">
+          <label for="nama" class="text-xs font-bold text-navy-900 uppercase tracking-widest">Nama Lengkap *</label>
+          <input type="text" id="nama" class="border border-navy-100 rounded-lg px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-all" placeholder="Masukkan nama..." required />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label for="email" class="text-xs font-bold text-navy-900 uppercase tracking-widest">Email *</label>
+          <input type="email" id="email" class="border border-navy-100 rounded-lg px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-all" placeholder="Masukkan email aktif..." required />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="jenis" class="text-xs font-bold text-navy-900 uppercase tracking-widest">Jenis Pelanggaran *</label>
+        <select id="jenis" class="border border-navy-100 rounded-lg px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-all appearance-none" required>
+          <option value="" disabled selected>Pilih jenis laporan...</option>
+          <option value="kode_etik">Pelanggaran Kode Etik Jurnalistik</option>
+          <option value="sengketa">Sengketa Pemberitaan</option>
+          <option value="hoax">Indikasi Hoaks / Berita Palsu</option>
+          <option value="lainnya">Lainnya</option>
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="link" class="text-xs font-bold text-navy-900 uppercase tracking-widest">URL/Link Tautan Terkait</label>
+        <input type="url" id="link" class="border border-navy-100 rounded-lg px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-all" placeholder="https://" />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="kronologi" class="text-xs font-bold text-navy-900 uppercase tracking-widest">Isi Laporan / Kronologi Kejadian *</label>
+        <textarea id="kronologi" rows="5" class="border border-navy-100 rounded-lg px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-all resize-none" placeholder="Jelaskan secara rinci..." required></textarea>
+      </div>
+
+      <button type="button" class="border-2 border-gold text-navy-900 hover:bg-gold hover:text-navy-950 text-sm font-black uppercase tracking-widest px-8 py-4 rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2">
+        Kirim Laporan
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+      </button>
+    </form>
+  </article>
+</PageLayout>

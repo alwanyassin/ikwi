@@ -1,0 +1,63 @@
+---
+import MainLayout from "./MainLayout.astro";
+import TopBar from "../components/TopBar.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+import Sidebar from "../components/Sidebar.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  canonicalURL?: string | URL;
+  ampURL?: string | URL;
+  type?: 'website' | 'article';
+  pageHeader?: string;
+  schema?: string;
+}
+
+const { title, description, image, canonicalURL, ampURL, type, pageHeader, schema } = Astro.props;
+---
+
+<MainLayout title={title} description={description} image={image} canonicalURL={canonicalURL} ampURL={ampURL} type={type} schema={schema}>
+  <TopBar />
+  <Navbar />
+  <main class="w-full md:overflow-x-hidden relative min-h-[calc(100vh-200px)]">
+    {pageHeader && (
+        <div class="bg-linear-to-r from-navy-700 via-navy-600 to-navy-500 py-12 md:py-16 text-center relative overflow-hidden border-b-4 border-gold">
+           <div class="absolute inset-0 opacity-[0.05]" style="background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 0); background-size: 40px 40px;"></div>
+           <div class="absolute inset-0 bg-gradient-to-r from-gold/5 via-transparent to-gold/5 pointer-events-none"></div>
+           <!-- Diagonal Stripe Ornaments -->
+           <div class="absolute inset-y-0 left-0 z-5 pointer-events-none opacity-60" aria-hidden="true">
+             <svg viewBox="0 0 200 700" preserveAspectRatio="none" class="w-[120px] md:w-[160px] h-[700px]">
+               <line x1="180" y1="-10" x2="0" y2="700" stroke="#FD9A03" stroke-width="3" stroke-opacity="0.4"></line>
+               <line x1="150" y1="-10" x2="-30" y2="700" stroke="#FD9A03" stroke-width="2" stroke-opacity="0.25"></line>
+               <line x1="120" y1="-10" x2="-60" y2="700" stroke="#FD9A03" stroke-width="1.5" stroke-opacity="0.15"></line>
+             </svg>
+           </div>
+           
+           <h1 class="text-3xl md:text-5xl font-black text-white relative z-10 tracking-tight">{pageHeader}</h1>
+           <div class="w-20 h-1 bg-gold mx-auto mt-4 rounded-full relative z-10"></div>
+        </div>
+    )}
+    
+    <div class="max-w-7xl mx-auto px-4 py-8 md:py-12">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 md:gap-8">
+        <!-- Main Content Area -->
+        <div class="lg:col-span-3 space-y-8 min-w-0">
+          <slot />
+        </div>
+
+        <!-- Sidebar Area -->
+        <div class="lg:col-span-1">
+          <div class="sticky flex flex-col gap-6">
+            <slot name="sidebar">
+              <Sidebar />
+            </slot>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</MainLayout>

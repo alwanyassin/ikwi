@@ -1,0 +1,55 @@
+---
+import { formatDate, uriImage, urlArticle } from '@/lib/helper';
+import { getPostsByCategory, type Post } from '@/lib/postService';
+import { getSiteIdByHostname } from '@/lib/siteService';
+import { Image } from 'astro:assets';
+
+interface Props {
+  title?: string;
+}
+const { title = "Berita Terkini" } = Astro.props;
+
+let latestArticles: Post[] = [];
+let errorMsg = "";
+const hostname = Astro.url.hostname == "localhost" ? import.meta.env.DOMAIN : Astro.url.hostname.replace("www.", "")
+const siteId = await getSiteIdByHostname(hostname);
+
+try {
+  if (siteId !== null) {
+    // Fetch 3 latest posts for the homepage
+    latestArticles = await getPostsByCategory(siteId, "berita", 0, 6);
+  } else {
+    console.error("Gagal mengambil data berita");
+    errorMsg = "Gagal memuat berita terbaru.";
+  }
+} catch (error) {
+  console.error("Error fetching posts:", error);
+  errorMsg = "Terjadi kesalahan saat memuat berita.";
+}
+---
+
+<div class="reveal">
+  <h3 class="text-sm font-black uppercase tracking-[0.2em] text-navy-900 mb-6 flex items-center gap-3">
+    {title}
+    <div class="h-px bg-navy-100 flex-1"></div>
+  </h3>
+  <div class="space-y-4">
+    {latestArticles.map((item, i) => (
+      <a href={urlArticle(item.id, item.slug, item.category.slug)} class="group flex items-start gap-4 relative p-3 -mx-3 rounded-2xl hover:bg-navy-50/50 hover:shadow-sm border border-transparent hover:border-navy-100 transition-all overflow-hidden bg-white">
+        <!-- Thumbnail -->
+        <div class="w-32 h-[100px] shrink-0 rounded-[0.85rem] overflow-hidden bg-navy-100 shadow-inner">
+          <Image width="275" height="275" src={uriImage(item.image?.path, 275, 0)} alt={item.title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+        </div>
+        
+        <!-- Content -->
+        <div class="flex flex-col gap-1.5 pt-1">
+          <div class="flex items-center gap-2">
+            <span class="text-[8px] font-black text-navy-950 bg-gold px-2 py-0.5 rounded-[2px] uppercase tracking-wider">{item.category.name}</span>
+            <span class="text-[8px] font-medium text-navy-400 tracking-widest uppercase">{formatDate(item.publishedAt.toString())}</span>
+          </div>
+          <h4 class="text-[13px] font-bold text-navy-800 leading-snug group-hover:text-gold transition-colors line-clamp-3 pr-1">{item.title}</h4>
+        </div>
+      </a>
+    ))}
+  </div>
+</div>

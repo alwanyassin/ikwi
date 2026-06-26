@@ -1,0 +1,238 @@
+---
+export const prerender = false;
+import { getSiteIdByHostname } from "@/lib/siteService";
+
+import { formatDate, uriImage, urlArticle } from "@/lib/helper";
+import PageLayout from "../layouts/PageLayout.astro";
+import { getPostsByCategory, type Post } from "@/lib/postService";
+import { Image } from "astro:assets";
+
+const { slug } = Astro.params;
+const page = parseInt(Astro.url.searchParams.get("page") || "1");
+const limit = 12;
+const offset = (page - 1) * limit;
+
+if (!slug) {
+  return Astro.redirect("/404");
+}
+
+const hostname =
+  Astro.url.hostname == "localhost"
+    ? import.meta.env.DOMAIN
+    : Astro.url.hostname.replace("www.", "");
+const siteId = await getSiteIdByHostname(hostname);
+let posts: Post[] = [];
+let hasNextPage = false;
+let categoryName = slug; // Default to slug if no posts found to get name from
+
+if (siteId) {
+  try {
+    // Fetch one extra post to check if there is a next page
+    const fetchedPosts = await getPostsByCategory(
+      siteId,
+      slug,
+      offset,
+      limit + 1,
+    );
+
+    if (fetchedPosts.length > 0) {
+      // Use the category name from the first post
+      categoryName = fetchedPosts[0].category.name;
+    }
+
+    if (fetchedPosts.length > limit) {
+      hasNextPage = true;
+      posts = fetchedPosts.slice(0, limit);
+    } else {
+      posts = fetchedPosts;
+    }
+  } catch (error) {
+    console.error("Error fetching posts by category:", error);
+  }
+}
+
+// const news = Array(6)
+//   .fill(null)
+//   .map((_, i) => ({
+//     image: `/images/news-${(i % 3) + 1}.png`,
+//     category: categoryName,
+//     date: `${15 - i} Maret 2026`,
+//     title: `Berita Utama ${categoryName} Ke-${i + 1} Hari Ini`,
+//     excerpt:
+//       "PWI berkomitmen untuk terus menjaga integritas dan profesionalisme pers di seluruh Indonesia melalui penguatan kode etik dan adaptasi teknologi.",
+//     url: `/${slug}/${i + 1}/detail-berita-utama-${i + 1}`,
+//   }));
+const categorySchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      name: `Berita ${categoryName}`,
+      description: `Kumpulan berita kategori ${categoryName} dari Persatuan Wartawan Indonesia.`,
+      url: Astro.url.href,
+      inLanguage: "id-ID",
+      isPartOf: {
+        "@type": "WebSite",
+        name: "Persatuan Wartawan Indonesia",
+        url: Astro.url.origin,
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Beranda",
+          item: Astro.url.origin,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: `Berita ${categoryName}`,
+          item: Astro.url.href,
+        },
+      ],
+    },
+  ],
+});
+const seoDescription = `Kumpulan berita terbaru kategori ${categoryName}. Informasi terkini dan mendalam dari Persatuan Wartawan Indonesia.`;
+---
+
+<PageLayout
+  title={`${categoryName} - PWI`}
+  description={seoDescription}
+  pageHeader={`Berita ${categoryName}`}
+  schema={categorySchema}
+>
+  <div class="flex flex-col gap-6">
+    {
+      posts.map((item, i) => (
+        <a
+          href={urlArticle(item.id, item.slug, item.category.slug)}
+          class={`group flex flex-col md:flex-row gap-4 md:gap-6 bg-white p-4 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-navy-100/50 hover:border-gold/50 reveal delay-${i * 100} min-w-0`}
+        >
+          <div class="w-full md:w-64 aspect-video md:aspect-16/10 overflow-hidden rounded-xl shrink-0">
+            <Image
+              width="400"
+              height="250"
+              src={uriImage(item.image?.path, 400, 250)}
+              alt={item.title}
+              loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            />
+          </div>
+
+          <div class="flex-1 flex flex-col min-w-0 py-1">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="text-[10px] font-black text-navy-950 bg-gold px-2 py-0.5 rounded-sm uppercase tracking-wider">
+                {item.category.name}
+              </span>
+              <span class="text-[10px] font-bold text-navy-400 uppercase tracking-widest">
+                {formatDate(item.publishedAt.toString())}
+              </span>
+            </div>
+
+            <h3 class="text-xl md:text-2xl font-bold text-navy-900 leading-snug mb-2 group-hover:text-gold transition-colors line-clamp-2 md:line-clamp-3">
+              {item.title}
+            </h3>
+
+            <p class="text-navy-900/70 text-sm leading-relaxed line-clamp-2 mb-4">
+              {item.description}
+            </p>
+
+            <div class="mt-auto flex items-center gap-2 text-[10px] font-black text-navy-900 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
+              Baca Selengkapnya
+              <svg
+                class="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 8l4 4m0 0l-4 4m4-4H3"
+                />
+              </svg>
+            </div>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+
+  <!-- Pagination -->
+  <div class="mt-12 flex justify-center gap-4">
+    {
+      page > 1 && (
+        <a
+          href={`/${slug}?page=${page - 1}`}
+          class="px-6 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 hover:text-gold hover:border-gold transition-colors flex items-center gap-2"
+        >
+          <span>&larr;</span> Sebelumnya
+        </a>
+      )
+    }
+
+    {
+      hasNextPage && (
+        <a
+          href={`/${slug}?page=${page + 1}`}
+          class="px-6 py-2 border-2 border-gold text-navy-900 font-black rounded-lg hover:bg-gold hover:text-navy-950 transition-colors flex items-center gap-2 shadow-md hover:shadow-lg"
+        >
+          Selanjutnya <span>&rarr;</span>
+        </a>
+      )
+    }
+  </div>
+  <!-- <div class="mt-12 flex justify-center gap-2 reveal delay-500">
+    <a
+      href="#"
+      class="w-10 h-10 flex items-center justify-center rounded-lg border border-navy-100 text-navy-400 hover:border-gold hover:text-gold transition-colors"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+        ><path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M15 19l-7-7 7-7"></path></svg
+      >
+    </a>
+    <span
+      class="w-10 h-10 flex items-center justify-center rounded-lg border-2 border-gold text-navy-900 font-black"
+      >1</span
+    >
+    <a
+      href="#"
+      class="w-10 h-10 flex items-center justify-center rounded-lg border border-navy-100 text-navy-600 font-bold hover:border-gold hover:text-gold transition-colors"
+      >2</a
+    >
+    <a
+      href="#"
+      class="w-10 h-10 flex items-center justify-center rounded-lg border border-navy-100 text-navy-600 font-bold hover:border-gold hover:text-gold transition-colors"
+      >3</a
+    >
+    <span class="w-10 h-10 flex items-center justify-center text-navy-300"
+      >...</span
+    >
+    <a
+      href="#"
+      class="w-10 h-10 flex items-center justify-center rounded-lg border border-navy-100 text-navy-600 font-bold hover:border-gold hover:text-gold transition-colors"
+      >10</a
+    >
+    <a
+      href="#"
+      class="w-10 h-10 flex items-center justify-center rounded-lg border border-navy-100 text-navy-400 hover:border-gold hover:text-gold transition-colors"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+        ><path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M9 5l7 7-7 7"></path></svg
+      >
+    </a>
+  </div> -->
+</PageLayout>

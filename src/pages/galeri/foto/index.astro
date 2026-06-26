@@ -1,0 +1,174 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+import { getPhotos, countPhotos } from "@/lib/photoService";
+import { uriImage, slugify } from "@/lib/helper";
+import { Image } from "astro:assets";
+
+const LIMIT = 13;
+const page = parseInt(Astro.url.searchParams.get("page") || "1");
+const offset = (page - 1) * LIMIT;
+
+const hostname =
+  Astro.url.hostname == "localhost"
+    ? import.meta.env.DOMAIN
+    : Astro.url.hostname.replace("www.", "");
+const [photos, total] = await Promise.all([
+  getPhotos(LIMIT, offset, hostname),
+  countPhotos(hostname),
+]);
+
+const totalPages = Math.ceil(total / LIMIT);
+
+const paginationItems = [];
+if (totalPages > 1) {
+  for (let p = 1; p <= totalPages; p++) {
+    if (p === 1 || p === totalPages || (p >= page - 1 && p <= page + 1)) {
+      paginationItems.push({ type: "page", value: p });
+    } else if (p === page - 2 || p === page + 2) {
+      paginationItems.push({ type: "dots" });
+    }
+  }
+}
+
+const title = "Galeri Foto";
+const description = "Galeri Foto";
+
+function formatDate(date: Date) {
+  return new Date(date).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+---
+
+<PageLayout
+  title={title}
+  description="Kumpulan dokumentasi foto kegiatan, peresmian, dan peristiwa penting di lingkungan Persatuan Wartawan Indonesia."
+  pageHeader={description}
+  schema={JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: title,
+        description: description,
+        url: Astro.url.href,
+        inLanguage: "id-ID",
+        isPartOf: {
+          "@type": "WebSite",
+          name: "Persatuan Wartawan Indonesia",
+          url: Astro.url.origin,
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Beranda",
+            item: Astro.url.origin,
+          },
+          { "@type": "ListItem", position: 2, name: "Galeri Foto" },
+        ],
+      },
+    ],
+  })}
+>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    {
+      photos.map((photo, i) => (
+        <a
+          href={`/galeri/foto/${photo.id.replace("photo:", "")}/${photo.slug}`}
+          class={`group block relative rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500 aspect-square reveal delay-${(i % 6) * 100}`}
+        >
+          <Image
+            width="400"
+            height="400"
+            src={uriImage(photo.image, 400, 0)}
+            alt={photo.title}
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            loading="lazy"
+          />
+          <div class="absolute inset-0 bg-linear-to-t from-navy-950 via-navy-950/20 to-transparent opacity-80 group-hover:opacity-95 transition-opacity duration-300" />
+
+          <div class="absolute inset-0 p-5 flex flex-col justify-end transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+            <div class="w-8 h-0.5 bg-gold mb-3 transition-all duration-300 group-hover:w-16" />
+            <h3 class="text-white text-base font-bold leading-snug mb-2 group-hover:text-gold transition-colors line-clamp-2">
+              {photo.title}
+            </h3>
+            <p class="text-white/60 text-xs flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <svg
+                class="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              {formatDate(photo.createdAt)}
+            </p>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+
+  <!-- Pagination -->
+  {
+    totalPages > 1 && (
+      <div
+        class="mt-12 flex flex-wrap items-center justify-center gap-2"
+        data-aos="fade-up"
+        data-aos-delay="200"
+      >
+        {/* Prev */}
+        {page > 1 && (
+          <a
+            href={`?page=${page - 1}`}
+            class="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gold hover:border-gold transition-colors"
+          >
+            Sebelumnya
+          </a>
+        )}
+
+        {/* Page Numbers */}
+        {paginationItems.map((item) => {
+          if (item.type === "page") {
+            const p = item.value;
+            return (
+              <a
+                href={`?page=${p}`}
+                class={`w-10 h-10 flex items-center justify-center rounded-lg text-sm font-medium transition-colors ${
+                  p === page
+                    ? "border-2 border-gold text-navy-900 font-black shadow-sm"
+                    : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-gold hover:border-gold"
+                }`}
+              >
+                {p}
+              </a>
+            );
+          } else {
+            return <span class="text-gray-400">...</span>;
+          }
+        })}
+
+        {/* Next */}
+        {page < totalPages && (
+          <a
+            href={`?page=${page + 1}`}
+            class="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gold hover:border-gold transition-colors"
+          >
+            Selanjutnya
+          </a>
+        )}
+      </div>
+    )
+  }
+</PageLayout>

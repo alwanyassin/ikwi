@@ -1,0 +1,132 @@
+---
+import { formatDate, uriImage, urlArticle } from "@/lib/helper";
+import { getPostsByCategory, type Post } from "@/lib/postService";
+import { getSiteIdByHostname } from "@/lib/siteService";
+import { Image } from "astro:assets";
+
+// PilihanEditor.astro - Editor's Choice section with 1 big + 3 small layout
+
+const hostname =
+  Astro.url.hostname == "localhost"
+    ? import.meta.env.DOMAIN
+    : Astro.url.hostname.replace("www.", "");
+const siteId = await getSiteIdByHostname(hostname);
+let posts: Post[] = []; // Default to slug if no posts found to get name from
+
+if (siteId) {
+  try {
+    // Fetch one extra post to check if there is a next page
+    const fetchedPosts = await getPostsByCategory(
+      siteId,
+      "hpn-2026-banten",
+      0,
+      4,
+    );
+
+    if (fetchedPosts.length > 0) {
+      posts = fetchedPosts;
+    }
+  } catch (error) {
+    console.error("Error fetching posts by category:", error);
+  }
+}
+
+const mainItem = posts[0];
+const smallItems = posts.slice(1);
+---
+
+{(posts && posts.length > 0) &&
+<section class="py-0">
+  <div class="flex flex-col gap-4">
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-4">
+        <!-- <span class="w-12 h-1 bg-gold rounded-full"></span> -->
+        <h2 class="text-3xl font-black text-navy-950 tracking-normal border-l-4 border-gold pl-4">
+          HPN 2026
+        </h2>
+      </div>
+      <div class="h-px bg-navy-100 flex-1"></div>
+      <!-- <a href="/berita?filter=pilihan-editor" class="text-xs font-black uppercase tracking-widest text-navy-400 hover:text-gold transition-colors flex items-center gap-2 group">
+        Lihat Semua
+        <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+        </svg>
+      </a> -->
+    </div>
+
+    <div class="grid lg:grid-cols-6 gap-4">
+      <!-- Big News (Left) -->
+      {
+        mainItem && (
+          <div class="lg:col-span-3">
+            <a
+              href={urlArticle(
+                mainItem.id,
+                mainItem.slug,
+                mainItem.category.slug,
+              )}
+              class="group block relative rounded-3xl overflow-hidden shadow-2xl reveal w-full aspect-16/10 lg:h-80"
+            >
+              <Image
+                width="600"
+                height="450"
+                src={uriImage(mainItem.image?.path, 458, 0)}
+                alt={mainItem.title}
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/20 to-transparent" />
+
+              <div class="absolute inset-0 p-4 flex flex-col justify-end">
+                <span class="text-[10px] font-black text-navy-950 bg-gold px-3 py-1 rounded-sm uppercase tracking-widest mb-1 w-fit">
+                  {mainItem.category.name}
+                </span>
+                <h3 class="text-white text-lg md:text-xl font-black leading-tight group-hover:text-gold transition-colors">
+                  {mainItem.title}
+                </h3>
+                <div class="mt-1 flex items-center gap-3 text-[11px] font-bold text-white/50 uppercase tracking-widest">
+                  <span>{formatDate(mainItem.publishedAt.toString())}</span>
+                  {/* <span class="w-1 h-1 bg-white/30 rounded-full"></span>
+              <span>Editorial Team</span> */}
+                </div>
+              </div>
+            </a>
+          </div>
+        )
+      }
+
+      <!-- Small News (Right) -->
+      <div class="lg:col-span-3 flex flex-col gap-2.5 justify-between">
+        {
+          smallItems.map((item, i) => (
+            <a
+              href={urlArticle(item.id, item.slug, item.category.slug)}
+              class={`group flex gap-4 items-center reveal`}
+              style={`animation-delay: ${100 * (i + 1)}ms`}
+            >
+              <div class="w-32 lg:w-40 h-[100px] lg:h-auto lg:aspect-16/10 rounded-2xl overflow-hidden flex-shrink-0 shadow-lg">
+                <Image
+                  width="275"
+                  height="275"
+                  src={uriImage(item.image?.path, 275, 0)}
+                  alt={item.title}
+                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+              </div>
+              <div class="flex-1 border-t border-navy-100 pt-2">
+                <span class="text-[10px] font-black text-navy-950 bg-gold px-1.5 py-0.5 rounded-sm uppercase tracking-wider mb-1 block w-fit">
+                  {item.category.name}
+                </span>
+                <h4 class="text-navy-900 font-bold leading-snug text-sm md:text-base group-hover:text-gold transition-colors line-clamp-3 md:line-clamp-2">
+                  {item.title}
+                </h4>
+                <span class="text-[10px] font-medium text-navy-300 mt-1 block">
+                  {formatDate(item.publishedAt.toString())}
+                </span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>}

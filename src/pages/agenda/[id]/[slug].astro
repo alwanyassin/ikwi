@@ -1,0 +1,212 @@
+---
+import PageLayout from "../../../layouts/PageLayout.astro";
+import WidgetBeritaTerkini from "../../../components/WidgetBeritaTerkini.astro";
+import AgendaWidget from "../../../components/AgendaWidget.astro";
+import { getEventDetail } from "@/lib/eventService";
+
+const { id } = Astro.params;
+
+if (!id) {
+  console.error(
+    "[Agenda Detail] 404 Error: Parameter ID tidak ditemukan di URL.",
+  );
+  return Astro.redirect("/404?reason=missing_id");
+}
+
+// Reconstruct the full Record ID if needed, or pass as is.
+// Assuming SurrealDB expects 'event:ID'
+const fullEventId = `event:${id}`;
+console.log(`[Agenda Detail] Fetching event with ID: ${fullEventId}`);
+
+const event = await getEventDetail(fullEventId);
+
+if (!event) {
+  console.error(
+    `[Agenda Detail] 404 Error: Event tidak ditemukan di database untuk ID: ${fullEventId}`,
+  );
+  return Astro.redirect("/404?reason=event_not_found");
+}
+
+function formatDate(startInput: Date | string, endInput?: Date | string) {
+  const date = new Date(startInput);
+  const day = date.getDate().toString().padStart(2, "0");
+  const month = date.toLocaleDateString("id-ID", { month: "long" });
+  const year = date.getFullYear();
+
+  const weekday = date.toLocaleDateString("id-ID", { weekday: "long" });
+  const startTime = date.toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  let timeString = `${weekday}, ${day} ${month} ${year} • ${startTime}`;
+
+  if (endInput) {
+    const endDate = new Date(endInput);
+    const endTime = endDate.toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZoneName: "short",
+    });
+    // If same day
+    if (date.toDateString() === endDate.toDateString()) {
+      timeString += ` - ${endTime}`;
+    } else {
+      // If different day, show full end date
+      const endDay = endDate.getDate().toString().padStart(2, "0");
+      const endMonth = endDate.toLocaleDateString("id-ID", { month: "long" });
+      const endYear = endDate.getFullYear();
+      timeString += ` s/d ${endDay} ${endMonth} ${endYear} • ${endTime}`;
+    }
+  } else {
+    timeString += " WIB"; // Default fallback if no timezone info
+  }
+
+  return timeString;
+}
+
+const formattedTime = formatDate(event.start, event.end);
+
+const agendaSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Event",
+      "name": event.title,
+      "startDate": event.start,
+      "endDate": event.end || undefined,
+      "location": {
+        "@type": "Place",
+        "name": event.location
+      },
+      "organizer": {
+        "@type": "Organization",
+        "name": "Persatuan Wartawan Indonesia",
+        "url": Astro.url.origin
+      },
+      "eventStatus": "https://schema.org/EventScheduled",
+      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Beranda", "item": Astro.url.origin },
+        { "@type": "ListItem", "position": 2, "name": "Agenda", "item": `${Astro.url.origin}/agenda` },
+        { "@type": "ListItem", "position": 3, "name": event.title }
+      ]
+    }
+  ]
+});
+
+const seoDescription = `Agenda PWI: ${event.title}. Berlokasi di ${event.location}. Mulai ${formattedTime}.`;
+---
+
+<PageLayout 
+  title={`${event.title} - Agenda PWI`} 
+  description={seoDescription}
+  schema={agendaSchema}
+>
+  <Fragment slot="sidebar">
+    <AgendaWidget />
+    {
+      /*
+    <WidgetBeritaTerkini title="Berita Terkait" />
+    */
+    }
+  </Fragment>
+
+  <article
+    class="bg-white rounded-4xl p-6 md:p-10 shadow-lg border border-navy-50 reveal min-w-0"
+  >
+    <!-- Header -->
+    <header class="mb-8 md:mb-12">
+      <div class="flex items-center gap-3 mb-5">
+        <span
+          class="text-xs font-black text-navy-950 bg-gold px-3 py-1.5 rounded-sm uppercase tracking-wider"
+          >Agenda</span
+        >
+      </div>
+      <h1
+        class="text-3xl md:text-4xl lg:text-5xl font-black text-navy-900 leading-[1.15] mb-8 tracking-tight"
+      >
+        {event.title}
+      </h1>
+
+      <div
+        class="flex flex-col md:flex-row gap-4 md:items-center border-y border-navy-50 py-5 bg-cream/50 rounded-xl px-4 mt-6"
+      >
+        <div class="flex items-center gap-3 flex-1">
+          <div
+            class="w-10 h-10 rounded-full bg-navy-100 text-navy-400 flex items-center justify-center shrink-0"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              ><path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              ></path></svg
+            >
+          </div>
+          <div>
+            <p
+              class="text-[10px] text-navy-400 font-bold uppercase tracking-widest"
+            >
+              Tanggal Pelaksanaan
+            </p>
+            <p class="text-sm font-bold text-navy-900">
+              {formatDate(event.start.toString())}
+            </p>
+          </div>
+        </div>
+        <div class="h-10 w-px bg-navy-100 hidden md:block"></div>
+        <div class="flex items-center gap-3 flex-1">
+          <div
+            class="w-10 h-10 rounded-full bg-navy-100 text-navy-400 flex items-center justify-center shrink-0"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              ><path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+              ></path><path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg
+            >
+          </div>
+          <div>
+            <p
+              class="text-[10px] text-navy-400 font-bold uppercase tracking-widest"
+            >
+              Lokasi Acara
+            </p>
+            <p class="text-sm font-bold text-navy-900">{event.location}</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Article Content -->
+    <div
+      class="prose prose-lg prose-navy max-w-none prose-headings:font-black prose-headings:text-navy-900 prose-p:text-navy-800 prose-p:leading-relaxed prose-a:text-gold hover:prose-a:text-gold-dark"
+    >
+    <h2
+        class="text-base font-black text-navy-900 leading-[1.15] mb-8 tracking-tight"
+      >
+        Deskripsi Agenda:
+      </h2>
+      <Fragment set:html={event.content} />
+    </div>
+  </article>
+</PageLayout>

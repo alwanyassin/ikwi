@@ -1,0 +1,159 @@
+---
+import { Image } from "astro:assets";
+import PageLayout from "../../layouts/PageLayout.astro";
+import { getPostsByCategory, type Post } from "@/lib/postService";
+import { getSiteIdByHostname } from "@/lib/siteService";
+import { formatDate, uriImage, urlArticle } from "@/lib/helper";
+
+const page = parseInt(Astro.url.searchParams.get("page") || "1");
+const limit = 12;
+const offset = (page - 1) * limit;
+
+const hostname =
+  Astro.url.hostname == "localhost"
+    ? import.meta.env.DOMAIN
+    : Astro.url.hostname.replace("www.", "");
+const siteId = await getSiteIdByHostname(hostname);
+let posts: Post[] = [];
+let hasNextPage = false;
+
+if (siteId) {
+  try {
+    // Fetch one extra post to check if there is a next page
+    const fetchedPosts = await getPostsByCategory(
+      siteId,
+      "berita",
+      offset,
+      limit + 1,
+    );
+
+    if (fetchedPosts.length > limit) {
+      hasNextPage = true;
+      posts = fetchedPosts.slice(0, limit);
+    } else {
+      posts = fetchedPosts;
+    }
+  } catch (error) {
+    console.error("Error fetching posts by category:", error);
+  }
+}
+---
+
+<PageLayout
+  title="Semua Berita - PWI"
+  description="Daftar lengkap berita terbaru dan arsip informasi dari Persatuan Wartawan Indonesia."
+  pageHeader="Semua Berita"
+  schema={JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: "Semua Berita PWI",
+        description:
+          "Kumpulan berita terbaru dari Persatuan Wartawan Indonesia.",
+        url: Astro.url.href,
+        inLanguage: "id-ID",
+        isPartOf: {
+          "@type": "WebSite",
+          name: "Persatuan Wartawan Indonesia",
+          url: Astro.url.origin,
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Beranda",
+            item: Astro.url.origin,
+          },
+          { "@type": "ListItem", position: 2, name: "Semua Berita" },
+        ],
+      },
+    ],
+  })}
+>
+  <div class="flex flex-col gap-6">
+    {
+      posts.map((item, i) => (
+        <a
+          href={urlArticle(item.id, item.slug, item.category.slug)}
+          class={`group flex flex-col md:flex-row gap-4 md:gap-6 bg-white p-4 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-navy-100/50 hover:border-gold/50 reveal delay-${(i % 6) * 100} min-w-0`}
+        >
+          <div class="w-full md:w-64 aspect-video md:aspect-16/10 overflow-hidden rounded-xl shrink-0">
+            <Image
+              src={uriImage(item.image?.path, 400, 250)}
+              alt={item.title}
+              width="400"
+              height="250"
+              loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            />
+          </div>
+
+          <div class="flex-1 flex flex-col min-w-0 py-1">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="text-[10px] font-black text-navy-950 bg-gold px-2 py-0.5 rounded-sm uppercase tracking-wider">
+                {item.category.name}
+              </span>
+              <span class="text-[10px] font-bold text-navy-400 uppercase tracking-widest">
+                {formatDate(item.publishedAt.toString())}
+              </span>
+            </div>
+
+            <h3 class="text-xl md:text-2xl font-bold text-navy-900 leading-snug mb-2 group-hover:text-gold transition-colors line-clamp-2 md:line-clamp-3">
+              {item.title}
+            </h3>
+
+            <p class="text-navy-900/70 text-sm leading-relaxed line-clamp-2 mb-4">
+              {item.description}
+            </p>
+
+            <div class="mt-auto flex items-center gap-2 text-[10px] font-black text-navy-900 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
+              Baca Selengkapnya
+              <svg
+                class="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 8l4 4m0 0l-4 4m4-4H3"
+                />
+              </svg>
+            </div>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+
+  <!-- Pagination -->
+  <div class="mt-12 flex justify-center gap-4">
+    {
+      page > 1 && (
+        <a
+          href={`/berita?page=${page - 1}`}
+          class="px-6 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 hover:text-gold hover:border-gold transition-colors flex items-center gap-2"
+        >
+          <span>&larr;</span> Sebelumnya
+        </a>
+      )
+    }
+
+    {
+      hasNextPage && (
+        <a
+          href={`/berita?page=${page + 1}`}
+          class="px-6 py-2 border-2 border-gold text-navy-900 font-black rounded-lg hover:bg-gold hover:text-navy-950 transition-colors flex items-center gap-2 shadow-md hover:shadow-lg"
+        >
+          Selanjutnya <span>&rarr;</span>
+        </a>
+      )
+    }
+  </div>
+</PageLayout>

@@ -1,0 +1,90 @@
+---
+// VisiMisiWidget.astro - Compact sidebar version of Visi & Misi
+const misi = [
+  "Menjaga dan mempertahankan kemerdekaan pers yang bertanggung jawab.",
+  "Meningkatkan profesionalisme dan kompetensi wartawan Indonesia.",
+  "Memperjuangkan kesejahteraan dan perlindungan hukum bagi wartawan.",
+  "Membangun solidaritas dan persatuan di antara wartawan Indonesia.",
+  "Mendorong terwujudnya pers yang sehat, bebas, dan bertanggung jawab.",
+];
+---
+
+<div class="bg-linear-to-r from-navy-700 via-navy-600 to-navy-500 rounded-3xl p-5 relative overflow-hidden group visimisi-widget-container">
+  <!-- Aesthetic Ornaments -->
+  <div class="absolute top-0 right-0 w-32 h-32 bg-gold/5 rounded-full -mr-16 -mt-16 blur-3xl group-hover:bg-gold/10 transition-colors duration-700"></div>
+  <div class="absolute bottom-0 left-0 w-24 h-24 bg-gold/5 rounded-full -ml-12 -mb-12 blur-2xl"></div>
+
+  <!-- Header -->
+  <div class="relative z-10 mb-4">
+    <div class="flex items-center gap-3 mb-2">
+      <div class="w-8 h-8 bg-gold/10 rounded-lg flex items-center justify-center border border-gold/20">
+        <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 0 016 0z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+        </svg>
+      </div>
+      <h3 class="text-base font-black uppercase tracking-[0.2em] text-gold">Visi & Misi</h3>
+    </div>
+    <div class="h-px bg-white/10 w-full"></div>
+  </div>
+
+  <!-- Visi Content -->
+  <div class="relative z-10 mb-6">
+    <span class="text-[9px] font-bold text-gold uppercase tracking-widest block mb-3">Visi Kami</span>
+    <p class="text-sm font-bold text-white leading-relaxed italic border-l-2 border-gold/40 pl-4 py-1">"Terwujudnya pers nasional yang profesional, bermartabat, dan berlandaskan Pancasila demi kemajuan bangsa."</p>
+  </div>
+
+  <!-- Misi Content -->
+  <div class="relative z-10">
+    <span class="text-[9px] font-bold text-gold uppercase tracking-widest block mb-4">Misi Strategis</span>
+    <ul class="space-y-4">
+      {
+        misi.map((item, index) => (
+          <li class="flex items-start gap-3 group/item">
+            <span class="text-[10px] font-black text-gold mt-1">0{index + 1}</span>
+            <p class="text-sm text-white/60 leading-relaxed font-medium group-hover/item:text-white/90 transition-colors">{item}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <!-- Footer Link -->
+  <!-- <div class="relative z-10 mt-6 pt-5 border-t border-white/5 text-center">
+    <a href="/tentang-kami" class="text-[10px] font-bold text-gold/60 hover:text-gold uppercase tracking-widest transition-all">Selengkapnya &rarr;</a>
+  </div> -->
+</div>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-active');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.visimisi-widget-container').forEach(el => observer.observe(el));
+</script>
+
+<style>
+  .visimisi-widget-container {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+    filter: blur(4px);
+    transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity, filter;
+  }
+
+  .visimisi-widget-container.is-active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+
+  /* Hover micro-interaction */
+  .visimisi-widget-container:hover {
+    border-color: rgba(253, 154, 3, 0.3);
+    box-shadow: 0 20px 40px -20px rgba(17, 42, 82, 0.5);
+  }
+</style>

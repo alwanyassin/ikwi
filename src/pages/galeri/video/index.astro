@@ -1,0 +1,134 @@
+---
+import PageLayout from "@/layouts/PageLayout.astro";
+import { getVideos, countVideos } from "@/lib/videoService";
+import { uriImage, slugify } from "@/lib/helper";
+import { Image } from "astro:assets";
+
+
+const LIMIT = 13;
+const page = parseInt(Astro.url.searchParams.get("page") || "1");
+const offset = (page - 1) * LIMIT;
+const hostname = Astro.url.hostname == "localhost" ? import.meta.env.DOMAIN : Astro.url.hostname.replace("www.", "")
+const [videos, total] = await Promise.all([getVideos(LIMIT, offset,hostname), countVideos(hostname)]);
+
+const totalPages = Math.ceil(total / LIMIT);
+
+const paginationItems = [];
+if (totalPages > 1) {
+  for (let p = 1; p <= totalPages; p++) {
+    if (p === 1 || p === totalPages || (p >= page - 1 && p <= page + 1)) {
+      paginationItems.push({ type: "page", value: p });
+    } else if (p === page - 2 || p === page + 2) {
+      paginationItems.push({ type: "dots" });
+    }
+  }
+}
+
+const title = "Galeri Video";
+const description = "Galeri Video";
+
+---
+
+<PageLayout 
+  title={title} 
+  description="Koleksi video liputan, podcast, dan materi audio-visual dari Persatuan Wartawan Indonesia TV."
+  pageHeader={description} 
+  schema={JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "name": title,
+      "description": description,
+      "url": Astro.url.href,
+      "inLanguage": "id-ID",
+      "isPartOf": { "@type": "WebSite", "name": "Persatuan Wartawan Indonesia", "url": Astro.url.origin }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Beranda", "item": Astro.url.origin },
+        { "@type": "ListItem", "position": 2, "name": "Galeri Video" }
+      ]
+    }
+  ]
+})}>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {videos.map((video, i) => (
+      <a href={`/galeri/video/${video.id.replace("video:", "")}/${slugify(video.title)}`} class={`group block bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 border border-navy-100/50 hover:border-gold/30 reveal delay-${(i % 6) * 100}`}>
+        <!-- Thumbnail -->
+        <div class="relative aspect-video overflow-hidden">
+          <Image width="400" height="300" src={uriImage(video.image, 400, 0)} alt={video.title} class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
+          <div class="absolute inset-0 bg-navy-950/20 group-hover:bg-navy-950/40 transition-colors flex items-center justify-center">
+            <div class="w-12 h-12 bg-gold/90 rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+              <svg class="w-5 h-5 text-navy-950 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Content -->
+        <div class="p-5">
+          <h3 class="text-base font-bold text-navy-900 leading-snug mb-2 group-hover:text-gold transition-colors line-clamp-2">
+            {video.title}
+          </h3>
+          <p class="text-[11px] text-navy-400 font-medium flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            {new Date(video.createdAt).toLocaleDateString("id-ID", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+          </p>
+        </div>
+      </a>
+    ))}
+  </div>
+
+  <!-- Pagination -->
+   {
+      totalPages > 1 && (
+        <div class="mt-12 flex flex-wrap items-center justify-center gap-2" data-aos="fade-up" data-aos-delay="200">
+          {/* Prev */}
+          {page > 1 && (
+            <a href={`?page=${page - 1}`} class="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gold hover:border-gold transition-colors">
+              Sebelumnya
+            </a>
+          )}
+
+          {/* Page Numbers */}
+          {paginationItems.map((item) => {
+            if (item.type === "page") {
+              const p = item.value;
+              return (
+                <a
+                  href={`?page=${p}`}
+                  class={`w-10 h-10 flex items-center justify-center rounded-lg text-sm font-medium transition-colors ${
+                    p === page ? "border-2 border-gold text-navy-900 font-black shadow-sm" : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-gold hover:border-gold"
+                  }`}
+                >
+                  {p}
+                </a>
+              );
+            } else {
+              return <span class="text-gray-400">...</span>;
+            }
+          })}
+
+          {/* Next */}
+          {page < totalPages && (
+            <a href={`?page=${page + 1}`} class="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gold hover:border-gold transition-colors">
+              Selanjutnya
+            </a>
+          )}
+        </div>
+      )
+    }
+  <!-- <div class="mt-12 flex justify-center gap-2 reveal delay-500">
+    <span class="w-10 h-10 flex items-center justify-center rounded-lg border-2 border-gold text-navy-900 font-black">1</span>
+    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg border border-navy-100 text-navy-600 font-bold hover:border-gold hover:text-gold transition-colors">2</a>
+    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg border border-navy-100 text-navy-600 font-bold hover:border-gold hover:text-gold transition-colors">3</a>
+    <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg border border-navy-100 text-navy-400 hover:border-gold hover:text-gold transition-colors">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    </a>
+  </div> -->
+</PageLayout>

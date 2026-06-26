@@ -1,0 +1,62 @@
+---
+// VisiMisi - Editorial Visi & Misi section (single polished layout)
+const misi = [
+  "Menjaga dan mempertahankan kemerdekaan pers yang bertanggung jawab.",
+  "Meningkatkan profesionalisme dan kompetensi wartawan Indonesia.",
+  "Memperjuangkan kesejahteraan dan perlindungan hukum bagi wartawan.",
+  "Membangun solidaritas dan persatuan di antara wartawan Indonesia.",
+  "Mendorong terwujudnya pers yang sehat, bebas, dan bertanggung jawab.",
+];
+---
+
+<div class="relative py-12">
+  <div class="relative z-10">
+    <!-- Section Header -->
+    <div class="text-center mb-16 reveal">
+      <span class="text-gold font-bold tracking-[0.3em] text-xs uppercase block mb-4">Panduan Kami</span>
+      <h2 class="text-3xl md:text-5xl font-bold text-white leading-tight">
+        Visi & Misi
+      </h2>
+      <div class="w-12 h-0.5 bg-gold mx-auto mt-6 rounded-full"></div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20">
+      <!-- Visi -->
+      <div class="flex flex-col justify-center reveal-left">
+        <div class="w-16 h-16 bg-gold/10 rounded-2xl flex items-center justify-center mb-8 border border-gold/20">
+          <svg class="w-8 h-8 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+          </svg>
+        </div>
+        <h3 class="text-sm font-bold uppercase tracking-[0.25em] text-gold mb-6">Pernyataan Visi</h3>
+        <p class="text-xl md:text-2xl lg:text-3xl font-bold leading-relaxed text-white/90 editorial-quote pl-6">
+          Terwujudnya pers nasional yang profesional, bermartabat, dan berlandaskan Pancasila demi kemajuan bangsa Indonesia serta menjaga kebebasan pers yang bertanggung jawab.
+        </p>
+      </div>
+
+      <!-- Misi -->
+      <div class="reveal-right">
+        <h3 class="text-sm font-bold uppercase tracking-[0.25em] text-gold mb-8 flex items-center gap-4">
+          Langkah Misi
+          <div class="h-px bg-white/10 flex-1"></div>
+        </h3>
+        <ol class="space-y-5">
+          {misi.map((item, index) => (
+            <li class={`flex items-start gap-4 group reveal delay-${(index + 1) * 100}`}>
+              <div class="flex flex-col items-center">
+                <span class="w-9 h-9 rounded-full border-2 border-gold/40 text-gold flex items-center justify-center text-sm font-bold shrink-0 group-hover:bg-gold group-hover:text-navy-950 group-hover:border-gold transition-all duration-300">
+                  {index + 1}
+                </span>
+                {index !== misi.length - 1 && <div class="w-px h-full bg-white/10 mt-2 min-h-[16px]" />}
+              </div>
+              <p class="text-sm md:text-base text-white/60 leading-relaxed font-medium pt-1.5 group-hover:text-white/90 transition-colors">
+                {item}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>

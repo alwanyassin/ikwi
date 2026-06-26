@@ -1,0 +1,90 @@
+---
+import { formatDate, uriImage, urlArticle } from "@/lib/helper";
+import { getPostsByCategory, getPostsFromSurreal, type Post } from "@/lib/postService";
+import { getSiteIdByHostname } from "@/lib/siteService";
+import { Image } from "astro:assets";
+
+// BeritaTerbaru - List editorial layout with thumbnail on left and text on right
+
+let latestArticles: Post[] = [];
+let errorMsg = "";
+const hostname = Astro.url.hostname == "localhost" ? import.meta.env.DOMAIN : Astro.url.hostname.replace("www.", "")
+const siteId = await getSiteIdByHostname(hostname);
+
+try {
+  if (siteId !== null) {
+    // Fetch 3 latest posts for the homepage
+    latestArticles = await getPostsByCategory(siteId, "berita", 0, 6);
+  } else {
+    console.error("Gagal mengambil data berita");
+    errorMsg = "Gagal memuat berita terbaru.";
+  }
+} catch (error) {
+  console.error("Error fetching posts:", error);
+  errorMsg = "Terjadi kesalahan saat memuat berita.";
+}
+---
+
+<div class="relative">
+  <!-- Header -->
+  <div class="flex items-center justify-between gap-3 mb-4 reveal">
+    <div class="flex items-center gap-4">
+      <h2 class="text-3xl font-black text-navy-950 tracking-normal border-l-4 border-gold pl-4">Berita Terbaru</h2>
+    </div>
+    <!-- <div class="h-px bg-navy-100 flex-1"></div> -->
+    <!-- <a href="/berita" class="text-[10px] font-black uppercase tracking-widest text-navy-400 hover:text-gold transition-colors flex items-center gap-2 group">
+      Semua Berita
+      <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+      </svg>
+    </a> -->
+  </div>
+
+  <!-- News List Layout -->
+  <div class="flex flex-col gap-1 md:gap-6">
+    {latestArticles.map((item, i) => (
+      <a href={urlArticle(item.id, item.slug, item.category.slug)} class={`group flex flex-row gap-4 md:gap-6 reveal`} style={`animation-delay: ${i * 100}ms`}>
+        <!-- Left: Image -->
+        <div class="w-32 md:w-64 h-[100px] md:h-44 md:aspect-16/10 overflow-hidden rounded-xl md:rounded-2xl shadow-lg shrink-0">
+          <Image width={250} height={250} src={uriImage(item.image?.path, 0, 250)} alt={item.title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+        </div>
+
+        <!-- Right: Content -->
+        <div class="flex-1 flex flex-col border-b border-navy-50 pb-0 group-last:border-0 md:border-0 min-w-0">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="text-[10px] font-black text-navy-950 bg-gold px-1.5 py-0.5 rounded-sm uppercase tracking-wider">{item.category.name}</span>
+            <span class="hidden md:block w-1 h-1 bg-navy-100 rounded-full"></span>
+            <span class="hidden md:block text-[10px] font-bold text-navy-300 uppercase tracking-widest">{formatDate(item.publishedAt.toString())}</span>
+          </div>
+          
+          <h3 class="text-sm md:text-2xl font-bold text-navy-900 leading-snug mb-1 group-hover:text-gold transition-colors line-clamp-3 md:line-clamp-2">
+            {item.title}
+          </h3>
+
+          <span class="md:hidden text-[10px] font-bold text-navy-300 uppercase tracking-widest mb-2">{formatDate(item.publishedAt.toString())}</span>
+          
+          <p class="hidden md:block text-navy-900 text-sm md:text-base line-clamp-2 leading-relaxed max-w-2xl">
+            {item.description}
+          </p>
+
+          <div class="mt-auto hidden md:flex items-center gap-2 text-[10px] font-black text-navy-900 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
+            Baca Selengkapnya
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </div>
+        </div>
+      </a>
+    ))}
+  </div>
+
+  <!-- Bottom CTA for Mobile -->
+  <div class="mt-6">
+    <a href="/berita" class="flex items-center justify-center gap-2 py-4 px-6 border-2 border-gold text-navy-900 hover:bg-gold hover:text-navy-950 text-xs font-black uppercase tracking-widest rounded-xl shadow-xl transition-colors">
+      Lihat Semua Berita Terbaru
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+      </svg>
+    </a>
+  </div>
+</div>

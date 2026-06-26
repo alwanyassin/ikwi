@@ -1,0 +1,526 @@
+---
+export const prerender = false;
+import MainLayout from "../../layouts/MainLayout.astro";
+import TopBar from "../../components/TopBar.astro";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+import { Image } from "astro:assets";
+
+// Since this is a dynamic route `[slug].astro` in a static site, we need getStaticPaths
+export async function getStaticPaths() {
+  return [
+    { params: { slug: "contoh-berita" } },
+    { params: { slug: "rapat-pengurus" } },
+    { params: { slug: "hari-pers-nasional" } },
+  ];
+}
+
+const { slug } = Astro.params;
+
+// Dummy data for preview purposes
+const article = {
+  title:
+    "Menjaga Integritas Pers Nasional di Era Digital: Tantangan dan Harapan PWI",
+  category: "Pemberitaan",
+  date: "25 Desember 2024",
+  author: "Budi Santoso",
+  readTime: "5 Min Read",
+  image: "/images/news-1.png",
+  content: `
+    <p>Pers nasional di era digital menghadapi tantangan ganda, di satu sisi teknologi informasi memungkinkan peredaran informasi secara instan ke seluruh pelosok dunia, namun di sisi lain, hal ini juga membuka peluang besar bagi penyebaran hoaks dan misinformasi. Persatuan Wartawan Indonesia (PWI) dituntut untuk kembali kepada khittah-nya sebagai pilar keempat demokrasi dengan mengedepankan Kode Etik Jurnalistik (KEJ).</p>
+    
+    <h3>Tantangan di Tengah Arus Deras Informasi</h3>
+    <p>Media mainstream kini sering kali dipaksa untuk berpacu dengan kecepatan media sosial. "Clickbait" atau judul provokatif demi meraih *traffic* menjadi salah satu fenomena yang tidak terelakkan. Akibatnya, esensi dan akurasi informasi kerap kali dikorbankan. Integritas pers menjadi taruhan.</p>
+    
+    <blockquote>"Pers harus menjadi penjernih informasi, bukan justru menambah kekeruhan di masyarakat." - Ketua Umum PWI.</blockquote>
+    
+    <p>Lebih lanjut, transformasi digital menuntut wartawan tidak sekadar pandai menulis, tetapi juga memahami ekosistem digital, termasuk algoritma dan pemanfaatan perangkat AI dalam newsroom tanpa menghilangkan verifikasi empati ala manusia.</p>
+
+    <h3>Harapan dan Komitmen PWI</h3>
+    <p>PWI terus mendorong peningkatan profesionalisme anggota melalui Uji Kompetensi Wartawan (UKW) dan berbagai pelatihan jurnalisme digital. Melalui program ini, diharapkan wartawan dapat menyajikan konten yang bukan sekadar cepat, namun tepat, seimbang, dan mencerdaskan kehidupan bangsa.</p>
+    
+    <p>Di ujung hari, kepercayaan publik adalah mata uang paling berharga yang dimiliki oleh sebuah media. Menjaganya membutuhkan konsistensi, integritas, dan keberanian untuk menyuarakan kebenaran, sekalipun itu pahit.</p>
+  `,
+};
+
+const beritaSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "NewsArticle",
+      headline: article.title,
+      image: [article.image],
+      datePublished: "2024-12-25",
+      author: [{ "@type": "Person", name: article.author }],
+      publisher: {
+        "@type": "Organization",
+        name: "Persatuan Wartawan Indonesia",
+        logo: {
+          "@type": "ImageObject",
+          url: `${Astro.url.origin}/favicon.png`,
+        },
+      },
+      mainEntityOfPage: Astro.url.href,
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Beranda",
+          item: Astro.url.origin,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Berita",
+          item: `${Astro.url.origin}/berita`,
+        },
+        { "@type": "ListItem", position: 3, name: article.title },
+      ],
+    },
+  ],
+});
+
+const seoDescription =
+  "Pelajari lebih lanjut mengenai pentingnya integritas dan profesionalisme bagi wartawan di era digital. Artikel mendalam dari pakar media PWI.";
+---
+
+<MainLayout
+  title={`${article.title} - PWI`}
+  description={seoDescription}
+  image={article.image}
+  type="article"
+  schema={beritaSchema}
+>
+  <TopBar />
+  <Navbar />
+
+  <main
+    class="w-full relative bg-gray-50 flex-col layout-group min-h-screen pb-20"
+  >
+    <!-- Layout Selector Floating Pill -->
+    <div
+      class="fixed bottom-6 w-[90%] md:w-auto left-1/2 -translate-x-1/2 z-50 bg-navy-900/95 backdrop-blur-md text-white rounded-full px-3 py-2 md:px-5 md:py-2.5 flex items-center gap-2 md:gap-4 text-[10px] md:text-xs font-bold transition-all duration-300 shadow-2xl border border-white/20 pointer-events-auto overflow-x-auto hide-scrollbar"
+    >
+      <span
+        class="text-white/60 font-medium px-1 flex items-center gap-1 md:gap-2 shrink-0"
+      >
+        <svg
+          class="w-3 h-3 md:w-4 md:h-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          ><path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
+          ></path></svg
+        >
+        Pilih Layout:
+      </span>
+      <button
+        onclick="this.closest('.layout-group').querySelector('.layout-slider').scrollTo({left: 0, behavior: 'smooth'})"
+        class="shrink-0 hover:text-red-pwi transition-colors px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/30"
+        >V1 (Classic)</button
+      >
+      <button
+        onclick="this.closest('.layout-group').querySelector('.layout-slider').scrollTo({left: this.closest('.layout-group').querySelector('.layout-slider').clientWidth * 1, behavior: 'smooth'})"
+        class="shrink-0 hover:text-red-pwi transition-colors px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/30"
+        >V2 (Magazine)</button
+      >
+      <button
+        onclick="this.closest('.layout-group').querySelector('.layout-slider').scrollTo({left: this.closest('.layout-group').querySelector('.layout-slider').clientWidth * 2, behavior: 'smooth'})"
+        class="shrink-0 hover:text-red-pwi transition-colors px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/30"
+        >V3 (Split)</button
+      >
+      <button
+        onclick="this.closest('.layout-group').querySelector('.layout-slider').scrollTo({left: this.closest('.layout-group').querySelector('.layout-slider').clientWidth * 3, behavior: 'smooth'})"
+        class="shrink-0 hover:text-red-pwi transition-colors px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/30"
+        >V4 (Minimalist)</button
+      >
+    </div>
+
+    <!-- Slider Container -->
+    <div
+      class="layout-slider flex overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] w-full min-h-screen relative scroll-smooth"
+    >
+      <!-- ==================== VARIANT 1: Classic Structure ==================== -->
+      <section
+        class="min-w-full w-full shrink-0 snap-start overflow-hidden bg-white"
+      >
+        <!-- Breadcrumb & Header -->
+        <div class="bg-navy-900 pt-10 pb-20 relative">
+          <div
+            class="absolute inset-0 bg-[url('/images/pattern.svg')] opacity-5"
+          >
+          </div>
+          <div class="max-w-4xl mx-auto px-4 relative z-10">
+            <nav
+              class="flex items-center gap-2 text-xs md:text-sm text-gray-400 mb-6 font-medium"
+            >
+              <a href="/" class="hover:text-white transition-colors">Beranda</a>
+              <span>/</span>
+              <a href="/berita" class="hover:text-white transition-colors"
+                >Berita</a
+              >
+              <span>/</span>
+              <span class="text-white line-clamp-1">{article.title}</span>
+            </nav>
+            <h1
+              class="text-2xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight md:leading-tight mb-8"
+            >
+              {article.title}
+            </h1>
+
+            <!-- Meta Bar -->
+            <div
+              class="flex flex-wrap items-center gap-4 md:gap-8 pt-6 border-t border-white/10"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white"
+                >
+                  <svg
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    ><path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                    ></path></svg
+                  >
+                </div>
+                <div>
+                  <p class="text-xs text-gray-400 font-medium">Ditulis Oleh</p>
+                  <p class="text-sm font-bold text-white">{article.author}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white"
+                >
+                  <svg
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    ><path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    ></path></svg
+                  >
+                </div>
+                <div>
+                  <p class="text-xs text-gray-400 font-medium">Diterbitkan</p>
+                  <p class="text-sm font-bold text-white">{article.date}</p>
+                </div>
+              </div>
+              <div
+                class="bg-red-pwi text-white text-xs font-bold px-4 py-2 rounded-full uppercase tracking-wider ml-auto shadow-sm"
+              >
+                {article.category}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="max-w-4xl mx-auto px-4 -mt-10 relative z-20 mb-20">
+          <div
+            class="rounded-xl overflow-hidden shadow-2xl bg-white aspect-video relative"
+          >
+            <Image
+              width="1200"
+              height="600"
+              src={article.image}
+              alt={article.title}
+              class="w-full h-full object-cover"
+            />
+          </div>
+
+          <div
+            class="mt-12 md:px-8 prose prose-lg md:prose-xl prose-headings:text-navy-900 prose-headings:font-bold prose-headings:capitalize prose-a:text-red-pwi prose-p:text-gray-700 prose-blockquote:border-l-4 prose-blockquote:border-red-pwi prose-blockquote:bg-gray-50 prose-blockquote:py-4 prose-blockquote:px-6 prose-blockquote:not-italic prose-blockquote:font-semibold prose-blockquote:text-navy-900 max-w-none"
+          >
+            <Fragment set:html={article.content} />
+          </div>
+
+          <!-- Sharing Tools Area -->
+          <div
+            class="mt-16 pt-8 border-t border-gray-100 flex items-center justify-between"
+          >
+            <p class="font-bold text-navy-900">Bagikan Artikel Ini</p>
+            <div class="flex items-center gap-3">
+              <button
+                class="w-10 h-10 rounded-full bg-gray-100 hover:bg-navy-900 hover:text-white flex items-center justify-center transition-colors text-gray-500"
+              >
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"
+                  ><path
+                    d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"
+                  ></path></svg
+                >
+              </button>
+              <button
+                class="w-10 h-10 rounded-full bg-gray-100 hover:bg-navy-900 hover:text-white flex items-center justify-center transition-colors text-gray-500"
+              >
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"
+                  ><path
+                    d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-3 7h-1.924c-.615 0-1.076.252-1.076.889v1.111h3l-.238 3h-2.762v8h-3v-8h-2v-3h2v-1.923c0-2.022 1.064-3.077 3.461-3.077h2.539v3z"
+                  ></path></svg
+                >
+              </button>
+              <button
+                class="w-10 h-10 rounded-full bg-gray-100 hover:bg-navy-900 hover:text-white flex items-center justify-center transition-colors text-gray-500"
+              >
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  ><path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+                  ></path></svg
+                >
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VARIANT 2: Magazine Style ==================== -->
+      <section
+        class="min-w-full w-full shrink-0 snap-start overflow-hidden bg-white"
+      >
+        <!-- Hero Image Full Width -->
+        <div class="relative w-full h-[60vh] md:h-[70vh] min-h-[400px]">
+          <Image
+            width="1200"
+            height="600"
+            src={article.image}
+            alt={article.title}
+            class="w-full h-full object-cover"
+          />
+          <div
+            class="absolute inset-0 bg-linear-to-b from-black/30 via-black/10 to-black/90"
+          >
+          </div>
+
+          <div class="absolute bottom-0 left-0 w-full p-6 md:p-12 z-20">
+            <div class="max-w-4xl mx-auto">
+              <span
+                class="inline-block bg-white text-navy-900 px-4 py-1.5 text-xs font-black uppercase tracking-widest mb-6"
+              >
+                {article.category}
+              </span>
+              <h1
+                class="text-3xl md:text-5xl lg:text-6xl font-black text-white leading-tight md:leading-[1.1] mb-6 drop-shadow-lg"
+              >
+                {article.title}
+              </h1>
+
+              <div
+                class="flex items-center gap-6 text-white/90 text-sm font-medium"
+              >
+                <span class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-red-pwi"></span>
+                  {article.author}
+                </span>
+                <span class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-red-pwi"></span>
+                  {article.date}
+                </span>
+                <span class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-red-pwi"></span>
+                  {article.readTime}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="max-w-3xl mx-auto px-4 py-16 md:py-20 mb-20">
+          <!-- The content utilizing a drop-cap -->
+          <article
+            class="prose prose-lg md:prose-xl mx-auto
+            prose-p:first-of-type:first-letter:float-left
+            prose-p:first-of-type:first-letter:text-7xl
+            prose-p:first-of-type:first-letter:font-black
+            prose-p:first-of-type:first-letter:text-navy-900
+            prose-p:first-of-type:first-letter:pr-3
+            prose-p:first-of-type:first-letter:-mt-2
+            prose-headings:text-navy-900 prose-headings:font-black prose-a:text-red-pwi prose-p:text-gray-800 prose-p:leading-relaxed"
+          >
+            <Fragment set:html={article.content} />
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VARIANT 3: Split (2 Columns Sticky) ==================== -->
+      <section
+        class="min-w-full w-full shrink-0 snap-start overflow-hidden bg-gray-50"
+      >
+        <div class="max-w-[1400px] mx-auto px-4 py-12 md:py-16">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
+            <!-- LEFT: Sticky Information -->
+            <div class="lg:col-span-5 relative">
+              <div class="lg:sticky lg:top-32 pr-0 lg:pr-8">
+                <nav
+                  class="flex items-center gap-2 text-xs text-gray-400 mb-8 font-bold tracking-wider uppercase"
+                >
+                  <a href="/berita" class="hover:text-red-pwi transition-colors"
+                    >Berita Utama</a
+                  >
+                  <span class="w-4 h-0.5 bg-gray-300 mx-2"></span>
+                  <span class="text-navy-900">{article.category}</span>
+                </nav>
+
+                <h1
+                  class="text-3xl md:text-5xl font-black text-navy-900 leading-[1.1] mb-8"
+                >
+                  {article.title}
+                </h1>
+
+                <div
+                  class="flex flex-col gap-6 py-8 border-y border-gray-200 mb-8"
+                >
+                  <div class="flex items-center justify-between">
+                    <span
+                      class="text-sm font-bold text-gray-400 uppercase tracking-widest"
+                      >Penulis</span
+                    >
+                    <span class="text-base font-bold text-navy-900"
+                      >{article.author}</span
+                    >
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span
+                      class="text-sm font-bold text-gray-400 uppercase tracking-widest"
+                      >Waktu</span
+                    >
+                    <span class="text-base font-bold text-navy-900"
+                      >{article.date}</span
+                    >
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                  <span
+                    class="text-xs font-bold text-gray-400 uppercase tracking-widest"
+                    >Bagikan:</span
+                  >
+                  <a
+                    href="#"
+                    class="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center text-navy-900 hover:border-navy-900 hover:bg-navy-900 hover:text-white transition-all"
+                    ><svg
+                      class="w-4 h-4"
+                      fill="currentColor"
+                      viewBox="0 0 24 24"
+                      ><path
+                        d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"
+                      ></path></svg
+                    ></a
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: Scrolling Content -->
+            <div class="lg:col-span-7 pb-20">
+              <div
+                class="w-full aspect-[4/3] rounded-3xl overflow-hidden shadow-xl mb-12"
+              >
+                <Image
+                  width="1200"
+                  height="600"
+                  src={article.image}
+                  alt={article.title}
+                  class="w-full h-full object-cover"
+                />
+              </div>
+
+              <div
+                class="prose prose-lg md:prose-xl max-w-none prose-headings:text-navy-900 prose-headings:font-black prose-p:text-gray-700 prose-blockquote:border-red-pwi prose-blockquote:text-navy-900"
+              >
+                <Fragment set:html={article.content} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VARIANT 4: Modern Minimalist ==================== -->
+      <section
+        class="min-w-full w-full shrink-0 snap-start overflow-hidden bg-white"
+      >
+        <div class="max-w-3xl mx-auto px-4 py-16 md:py-24 text-center">
+          <!-- Minimal Meta -->
+          <div
+            class="flex items-center justify-center gap-4 text-xs font-bold uppercase tracking-widest text-red-pwi mb-8"
+          >
+            <span>{article.category}</span>
+            <span class="w-1 h-1 rounded-full bg-gray-300"></span>
+            <span class="text-gray-400">{article.date}</span>
+          </div>
+
+          <h1
+            class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-navy-900 leading-[1.15] mb-12"
+          >
+            {article.title}
+          </h1>
+
+          <div class="w-16 h-1 bg-red-pwi mx-auto mb-16 rounded-full"></div>
+        </div>
+
+        <div class="max-w-[1000px] mx-auto px-4">
+          <div
+            class="rounded-3xl overflow-hidden aspect-video shadow-[0_20px_50px_rgb(0,0,0,0.1)] mb-20 relative ring-1 ring-gray-100"
+          >
+            <Image
+              width="1200"
+              height="600"
+              src={article.image}
+              alt={article.title}
+              class="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+
+        <div class="max-w-3xl mx-auto px-6 mb-32">
+          <div
+            class="flex items-center gap-4 mb-12 bg-gray-50 p-6 rounded-2xl border border-gray-100"
+          >
+            <div
+              class="w-14 h-14 bg-white rounded-full flex items-center justify-center font-bold text-navy-900 shadow-sm border border-gray-100 text-xl"
+            >
+              {article.author.charAt(0)}
+            </div>
+            <div>
+              <p
+                class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-1"
+              >
+                Diberitakan Oleh
+              </p>
+              <p class="text-lg font-bold text-navy-900">{article.author}</p>
+            </div>
+          </div>
+
+          <div
+            class="prose prose-lg prose-headings:font-black prose-headings:text-navy-900 prose-p:text-gray-600 prose-p:font-medium prose-p:leading-[1.8] max-w-none"
+          >
+            <Fragment set:html={article.content} />
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</MainLayout>

@@ -1,0 +1,114 @@
+---
+import { Image } from "astro:assets";
+
+// Hpn2026Widget - Feature sidebar widget for HPN 2026
+const featuredHPN = {
+  title: "Harmoni Hari Pers Nasional 2026",
+  tagline: "Pers Sehat, Demokrasi Kuat",
+  image: "/images/news-3.png",
+  url: "/berita?category=hpn-2026",
+};
+
+const hpnNews = [
+  {
+    title: "Puncak Peringatan HPN 2026 Berlangsung Meriah",
+    date: "9 Feb 2026",
+    url: "/berita/detail",
+  },
+  {
+    title: "Konvensi Media Massa HPN 2026 Hasilkan Deklarasi",
+    date: "8 Feb 2026",
+    url: "/berita/detail",
+  },
+  {
+    title: "Pameran Jurnalistik Nusantara Sedot Perhatian",
+    date: "7 Feb 2026",
+    url: "/berita/detail",
+  },
+];
+---
+
+<div class="reveal">
+  <h3
+    class="text-sm font-black uppercase tracking-[0.2em] text-navy-900 mb-6 flex items-center gap-3"
+  >
+    HPN 2026
+    <div class="h-px bg-navy-100 flex-1"></div>
+  </h3>
+
+  <div class="space-y-8">
+    <!-- Featured Card -->
+    <a
+      href={featuredHPN.url}
+      class="group relative block aspect-[4/5] rounded-2xl overflow-hidden shadow-xl"
+    >
+      <Image
+        width="400"
+        height="500"
+        src={featuredHPN.image}
+        alt={featuredHPN.title}
+        class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000"
+      />
+      <div
+        class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/40 to-transparent"
+      >
+      </div>
+
+      <div class="absolute inset-0 p-6 flex flex-col justify-end">
+        <div class="mb-3">
+          <span
+            class="text-[8px] font-black text-navy-950 bg-gold px-1.5 py-0.5 rounded-sm uppercase tracking-wider"
+            >Featured</span
+          >
+        </div>
+        <h4
+          class="text-white font-bold text-lg leading-tight mb-2 group-hover:text-gold transition-colors"
+        >
+          {featuredHPN.title}
+        </h4>
+        <p class="text-white/60 text-[11px] font-medium italic">
+          "{featuredHPN.tagline}"
+        </p>
+      </div>
+    </a>
+
+    <!-- News List -->
+    <div class="grid gap-5">
+      {
+        hpnNews.map((item, i) => (
+          <a href={item.url} class="group block py-1">
+            <div class="flex items-center gap-3 mb-1.5">
+              <div class="w-1.5 h-1.5 rounded-full bg-navy-200 group-hover:bg-gold transition-colors" />
+              <span class="text-[9px] font-bold text-navy-300 uppercase tracking-widest">
+                {item.date}
+              </span>
+            </div>
+            <h4 class="text-sm font-bold text-navy-800 leading-snug group-hover:text-gold transition-colors pl-4 border-l border-navy-50 group-hover:border-gold/30">
+              {item.title}
+            </h4>
+          </a>
+        ))
+      }
+    </div>
+
+    <!-- View All Button -->
+    <a
+      href="/berita?category=hpn-2026"
+      class="flex items-center justify-center gap-2 py-3 px-4 border-2 border-gold text-navy-900 hover:bg-gold hover:text-navy-950 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all group shadow-lg shadow-gold/15"
+    >
+      Selengkapnya di HPN
+      <svg
+        class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+      </svg>
+    </a>
+  </div>
+</div>

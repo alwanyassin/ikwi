@@ -1,0 +1,49 @@
+---
+import { getPhotos } from "@/lib/photoService";
+import { uriImage, slugify } from "@/lib/helper";
+import { Image } from "astro:assets";
+
+interface Props {
+  title?: string;
+}
+const { title = "Foto Terkait" } = Astro.props;
+
+const hostname =
+  Astro.url.hostname == "localhost"
+    ? import.meta.env.DOMAIN
+    : Astro.url.hostname.replace("www.", "");
+const latestPhotos = await getPhotos(6, 0, hostname);
+---
+
+<div class="reveal">
+  <h3
+    class="text-sm font-black uppercase tracking-[0.2em] text-navy-900 mb-6 flex items-center gap-3"
+  >
+    {title}
+    <div class="h-px bg-navy-100 flex-1"></div>
+  </h3>
+  <div class="grid grid-cols-2 gap-3">
+    {
+      latestPhotos.map((photo, i) => (
+        <a
+          href={`/galeri/foto/${photo.id.replace("photo:", "")}/${photo.slug}`}
+          class="group block relative rounded-lg overflow-hidden aspect-square shadow-sm"
+        >
+          <Image
+            width="1200"
+            height="600"
+            src={uriImage(photo.image, 1200, 0)}
+            alt={photo.title}
+            loading="lazy"
+            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          />
+          <div class="absolute inset-0 bg-linear-to-t from-navy-950/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-2">
+            <h4 class="text-xs font-bold text-white leading-tight line-clamp-3">
+              {photo.title}
+            </h4>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+</div>

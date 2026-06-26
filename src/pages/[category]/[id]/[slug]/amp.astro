@@ -1,0 +1,302 @@
+---
+import { uriImage } from "@/lib/helper";
+import { getPostDetail, type PostDetail } from "@/lib/postService";
+import { getSiteIdByHostname } from "@/lib/siteService";
+import { SITE_TITLE } from "astro:env/server";
+
+const { id, slug } = Astro.params;
+const hostname =
+  Astro.url.hostname == "localhost"
+    ? import.meta.env.DOMAIN
+    : Astro.url.hostname.replace("www.", "");
+const siteId = await getSiteIdByHostname(hostname);
+
+if (!id) {
+  return Astro.redirect("/404");
+}
+
+let post: PostDetail | null = null;
+
+try {
+  if (siteId !== null) {
+    post = await getPostDetail(siteId, "post:" + id);
+  }
+} catch (error) {
+  console.error("Error fetching post for AMP:", error);
+}
+
+if (!post) {
+  return Astro.redirect("/404");
+}
+
+const formattedDate = new Date(post.publishedAt).toLocaleDateString("id-ID", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
+const site = Astro.site ? Astro.site.href : Astro.url.origin;
+const canonicalUrl = Astro.url.href.replace("/amp", "");
+const imageURL = new URL(
+  post.image?.path || "/assets/logo-pwi.png",
+  site,
+).toString();
+
+const schema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "NewsArticle",
+      headline: post.title,
+      image: [post.image?.path || "/assets/logo-pwi.png"],
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt || post.publishedAt,
+      author: [
+        {
+          "@type": "Person",
+          name: post.editor?.name || "Redaksi",
+        },
+      ],
+      publisher: {
+        "@type": "Organization",
+        name: "Persatuan Wartawan Indonesia",
+        logo: { "@type": "ImageObject", url: `${site}favicon.png` },
+      },
+      description: post.description || "",
+      mainEntityOfPage: canonicalUrl,
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Beranda", item: site },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: post.category?.name || "Berita",
+          item: `${site}${post.category?.slug || "berita"}`,
+        },
+        { "@type": "ListItem", position: 3, name: post.title },
+      ],
+    },
+  ],
+});
+
+// Robust regex to replace <img> with <amp-img> in the body
+let ampBody = post.body || "";
+ampBody = ampBody.replaceAll(
+  new RegExp("<img\\s+([^>]*?)\\/?>", "g"),
+  (match, p1) => {
+    const srcMatch = p1.match(/src=["']([^"']+)["']/);
+    const widthMatch = p1.match(/width=["'](\d+)["']/i);
+    const heightMatch = p1.match(/height=["'](\d+)["']/i);
+
+    let src = "";
+    if (srcMatch) {
+      src = uriImage(srcMatch[1], 1200, 0);
+    }
+
+    const w = widthMatch ? widthMatch[1] : "600";
+    const h = heightMatch ? heightMatch[1] : "400";
+
+    // Remove original attributes that we handle explicitly
+    const attrs = p1
+      .replace(/src=["']([^"']+)["']/i, "")
+      .replace(/width=["'](\d+)["']/i, "")
+      .replace(/height=["'](\d+)["']/i, "")
+      .trim();
+
+    return `<amp-img src="${src}" ${attrs} layout="responsive" width="${w}" height="${h}"></amp-img>`;
+  },
+);
+
+// Generate a clean SEO description from the body
+const seoDescription =
+  post.description || ampBody.replace(/<[^>]*>?/gm, "").slice(0, 160) + "...";
+
+// Generate the full HTML string
+const html = `<!doctype html>
+<html amp lang="id">
+  <head>
+    <meta charset="utf-8">
+    <script async src="https://cdn.ampproject.org/v0.js"></script>
+    <title>${post.title} | PWI</title>
+    <link rel="canonical" href="${canonicalUrl}">
+    <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
+    <meta name="description" content="${seoDescription}">
+    
+    <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-ms-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-ms-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-o-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style>
+    <noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;-ms-animation:none;animation:none}</style></noscript>
+
+    <style amp-custom>
+      :root {
+        --pwi-primary: #8b0000;
+        --pwi-primary-darker: #5a0000;
+        --pwi-secondary: #f4b400;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        margin: 0;
+        padding: 0;
+      }
+      .header {
+        background: var(--pwi-primary-darker);
+        color: white;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .header a {
+        color: white;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .header h1 {
+        font-size: 1.2rem;
+        margin: 0;
+      }
+      .container {
+        padding: 20px;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+      .footer {
+        background: #f4f4f4;
+        padding: 20px;
+        text-align: center;
+        font-size: 0.8rem;
+        color: #666;
+        margin-top: 40px;
+      }
+      article h1 {
+        font-size: 1.8rem;
+        line-height: 1.2;
+        margin-bottom: 10px;
+      }
+      .meta {
+        font-size: 0.8rem;
+        color: #888;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+      }
+      .meta-top {
+        color: var(--pwi-primary);
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+      .content {
+        font-size: 1.1rem;
+      }
+      .content p {
+        margin-bottom: 1.5rem;
+      }
+      .featured-image {
+        margin-bottom: 20px;
+      }
+      .caption {
+        font-size: 0.8rem;
+        color: #666;
+        font-style: italic;
+        margin-top: 5px;
+        padding: 10px;
+        background: #f9f9f9;
+        border-left: 4px solid var(--pwi-primary);
+      }
+      .tags {
+        margin-top: 30px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .tag {
+        font-size: 0.7rem;
+        padding: 4px 8px;
+        border: 1px solid #ccc;
+        text-transform: uppercase;
+        color: #555;
+      }
+    </style>
+
+    <script type="application/ld+json">${schema}</script>
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="${site}berita/${id}/${slug}">
+    <meta property="og:title" content="${post.title}">
+    <meta property="og:description" content="${seoDescription}">
+    <meta property="og:image" content="${imageURL}">
+
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="${post.title}">
+    <meta property="twitter:description" content="${seoDescription}">
+    <meta property="twitter:image" content="${imageURL}">
+  </head>
+  <body>
+    <header class="header">
+      <a href="/">
+        <amp-img src="/assets/logo-pwi.png" width="40" height="40" alt="Logo PWI"></amp-img>
+        <h1>${SITE_TITLE}</h1>
+      </a>
+    </header>
+
+    <main class="container">
+      <article>
+        <header>
+          <div class="meta">
+            <span class="meta-top">${post.category.name}</span>
+            <span style="margin: 0 5px;">|</span>
+            <time datetime="${post.publishedAt}">${formattedDate}</time>
+          </div>
+          
+          <h1>${post.title}</h1>
+          
+          <div class="meta" style="border-bottom: none; margin-bottom: 10px;">
+            Editor: ${post.editor?.name || "Redaksi"} | Sumber: ${post.site?.name || "PWI"}
+          </div>
+        </header>
+
+        ${
+          post.image
+            ? `<div class="featured-image">
+                <amp-img 
+                  src="${uriImage(post.image.path, 1200, 0)}" 
+                  width="1200" 
+                  height="675" 
+                  layout="responsive" 
+                  alt="${post.image.caption || post.title}"
+                ></amp-img>
+                ${post.image.caption ? `<div class="caption">${post.image.caption}</div>` : ""}
+              </div>`
+            : ""
+        }
+
+        <div class="content">
+          ${ampBody}
+        </div>
+
+        ${
+          post.tags && post.tags.length > 0
+            ? `<div class="tags">
+                ${post.tags.map((tag) => `<span class="tag">${tag.name}</span>`).join("")}
+              </div>`
+            : ""
+        }
+      </article>
+    </main>
+
+    <footer class="footer">
+      <p>&copy; ${new Date().getFullYear()} ${SITE_TITLE}. All rights reserved.</p>
+    </footer>
+  </body>
+</html>`;
+
+return new Response(html, {
+  headers: {
+    "Content-Type": "text/html; charset=utf-8",
+  },
+});
+---

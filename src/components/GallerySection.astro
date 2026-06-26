@@ -1,0 +1,212 @@
+---
+import { Image } from "astro:assets";
+
+// GallerySection - Gallery Video & Foto PWI
+const videos = [
+  {
+    thumbnail: "/images/gallery-1.png",
+    title: "Pelantikan Pengurus PWI 2024-2029",
+    date: "15 Januari 2024",
+  },
+  {
+    thumbnail: "/images/gallery-2.png",
+    title: "Liputan Langsung Konferensi Pers Nasional",
+    date: "10 Desember 2023",
+  },
+  {
+    thumbnail: "/images/gallery-3.png",
+    title: "Workshop Jurnalistik Digital Era Modern",
+    date: "28 November 2023",
+  },
+  {
+    thumbnail: "/images/gallery-1.png",
+    title: "Seminar Etika Pers Indonesia",
+    date: "5 Oktober 2023",
+  },
+];
+
+const photos = [
+  {
+    image: "/images/gallery-2.png",
+    caption: "Konferensi Pers Nasional 2024",
+  },
+  {
+    image: "/images/gallery-3.png",
+    caption: "Pelatihan Jurnalis Muda",
+  },
+  {
+    image: "/images/gallery-1.png",
+    caption: "Rapat Pengurus PWI Pusat",
+  },
+  {
+    image: "/images/gallery-2.png",
+    caption: "Hari Pers Nasional 2024",
+  },
+  {
+    image: "/images/gallery-3.png",
+    caption: "Kunjungan ke Redaksi Media",
+  },
+  {
+    image: "/images/gallery-1.png",
+    caption: "Diskusi Panel Kebebasan Pers",
+  },
+  {
+    image: "/images/gallery-2.png",
+    caption: "Penghargaan Jurnalistik",
+  },
+  {
+    image: "/images/gallery-3.png",
+    caption: "Bakti Sosial PWI Peduli",
+  },
+];
+---
+
+<section class="py-12 md:py-16 bg-gray-50">
+  <div class="max-w-7xl mx-auto px-4">
+    <!-- Section Header -->
+    <div class="flex items-center justify-between mb-8">
+      <h2
+        class="text-xl md:text-2xl font-bold text-navy-900 uppercase relative pb-3"
+      >
+        Gallery Video & Foto
+        <span class="absolute bottom-0 left-0 w-12 h-1 bg-red-pwi rounded-full"
+        ></span>
+      </h2>
+
+      <!-- Tabs -->
+      <div class="flex items-center gap-1 bg-gray-200 rounded-lg p-1">
+        <button
+          id="tab-video"
+          class="gallery-tab px-4 py-1.5 text-xs font-semibold uppercase tracking-wider rounded-md transition-all bg-linear-to-r from-navy-700 via-navy-600 to-navy-500 text-white"
+          data-tab="video"
+        >
+          Video
+        </button>
+        <button
+          id="tab-foto"
+          class="gallery-tab px-4 py-1.5 text-xs font-semibold uppercase tracking-wider rounded-md transition-all text-gray-600 hover:text-navy-900"
+          data-tab="foto"
+        >
+          Foto
+        </button>
+      </div>
+    </div>
+
+    <!-- Video Grid -->
+    <div id="gallery-video" class="gallery-content">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {
+          videos.map((item) => (
+            <a
+              href="#"
+              class="group block bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
+            >
+              <div class="relative overflow-hidden aspect-video">
+                <Image
+                  width={400}
+                  height={225}
+                  src={item.thumbnail}
+                  alt={item.title}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                  <div class="w-12 h-12 bg-red-pwi/90 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <svg
+                      class="w-5 h-5 text-white ml-0.5"
+                      fill="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <div class="p-3">
+                <h3 class="text-sm font-semibold text-navy-900 leading-snug line-clamp-2 group-hover:text-navy-700 transition-colors">
+                  {item.title}
+                </h3>
+                <p class="text-xs text-gray-500 mt-1">{item.date}</p>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Foto Grid -->
+    <div id="gallery-foto" class="gallery-content hidden">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        {
+          photos.map((item) => (
+            <a
+              href="#"
+              class="group block rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
+            >
+              <div class="relative overflow-hidden aspect-square">
+                <Image
+                  width={400}
+                  height={225}
+                  src={item.image}
+                  alt={item.caption}
+                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <div class="absolute bottom-0 left-0 right-0 p-3">
+                    <p class="text-white text-xs font-semibold leading-snug">
+                      {item.caption}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Show More Link -->
+    <div class="text-center mt-8">
+      <a
+        href="#"
+        class="inline-flex items-center gap-1 text-sm text-navy-900 font-semibold hover:text-red-pwi transition-colors group"
+      >
+        Lihat Semua
+        <svg
+          class="w-4 h-4 group-hover:translate-x-1 transition-transform"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 5l7 7-7 7"></path>
+        </svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const tabs = document.querySelectorAll(".gallery-tab");
+  const contents = document.querySelectorAll(".gallery-content");
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.getAttribute("data-tab");
+
+      // Update tab styles
+      tabs.forEach((t) => {
+        t.classList.remove("bg-linear-to-r", "from-navy-700", "via-navy-600", "to-navy-500", "text-white");
+        t.classList.add("text-gray-600");
+      });
+      tab.classList.add("bg-linear-to-r", "from-navy-700", "via-navy-600", "to-navy-500", "text-white");
+      tab.classList.remove("text-gray-600");
+
+      // Show/hide content
+      contents.forEach((c) => c.classList.add("hidden"));
+      document.getElementById(`gallery-${target}`)?.classList.remove("hidden");
+    });
+  });
+</script>

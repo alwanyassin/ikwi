@@ -1,0 +1,111 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import TopBar from "../components/TopBar.astro";
+import Navbar from "../components/Navbar.astro";
+import Hero from "../components/Hero.astro";
+import BeritaTerbaru from "../components/BeritaTerbaru.astro";
+import Footer from "../components/Footer.astro";
+import SectionDivider from "../components/SectionDivider.astro";
+import SectionOrnament from "../components/SectionOrnament.astro";
+import NewsCategory from "../components/NewsCategory.astro";
+import VisiMisi from "../components/VisiMisi.astro";
+import GalleryVideo from "../components/GalleryVideo.astro";
+import GalleryFoto from "../components/GalleryFoto.astro";
+import Pengurus from "../components/Pengurus.astro";
+import AgendaKegiatan from "../components/AgendaKegiatan.astro";
+import SiaranPers from "../components/SiaranPers.astro";
+import Hpn2026 from "../components/Hpn2026.astro";
+import { getPhotos } from "@/lib/photoService";
+import { getVideos } from "@/lib/videoService";
+
+// GalleryFoto - Editorial Photo Gallery (single polished masonry layout)
+
+const hostname =
+  Astro.url.hostname == "localhost"
+    ? import.meta.env.DOMAIN
+    : Astro.url.hostname.replace("www.", "");
+const photos = (await getPhotos(5, 0, hostname)) || [];
+const videos = (await getVideos(4, 0, hostname)) || [];
+---
+
+<MainLayout
+  title="Persatuan Wartawan Indonesia - Portal Berita"
+  description="Portal berita resmi Persatuan Wartawan Indonesia (PWI) menyajikan informasi terkini, akurat, dan terpercaya dari seluruh penjuru nusantara."
+  schema={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "PWI - Portal Berita",
+    url: Astro.url.origin,
+    description: "Portal berita resmi Persatuan Wartawan Indonesia (PWI).",
+    inLanguage: "id-ID",
+    publisher: {
+      "@type": "Organization",
+      name: "Persatuan Wartawan Indonesia",
+      logo: `${Astro.url.origin}/favicon.png`,
+    },
+  })}
+>
+  <TopBar />
+  <Navbar />
+  <main class="w-full overflow-x-hidden relative">
+    <Hero />
+
+    <SectionDivider />
+    <div class="relative w-full">
+      <SectionOrnament />
+      <BeritaTerbaru />
+    </div>
+
+    <SectionDivider />
+    <div class="relative w-full">
+      <SectionOrnament />
+      <SiaranPers />
+    </div>
+
+    <SectionDivider />
+    <Hpn2026 />
+
+    <SectionDivider />
+    <div class="relative w-full">
+      <SectionOrnament />
+      <VisiMisi />
+    </div>
+
+    {
+      videos.length > 0 && (
+        <>
+          <SectionDivider />
+          <div class="relative w-full">
+            <SectionOrnament />
+            <GalleryVideo videos={videos} />
+          </div>
+        </>
+      )
+    }
+
+    {
+      photos.length > 0 && (
+        <>
+          <SectionDivider />
+          <div class="relative w-full">
+            <SectionOrnament />
+            <GalleryFoto photos={photos} />
+          </div>
+        </>
+      )
+    }
+
+    <SectionDivider />
+    <div class="relative w-full">
+      <SectionOrnament />
+      <Pengurus />
+    </div>
+
+    <SectionDivider />
+    <div class="relative w-full">
+      <SectionOrnament />
+      <AgendaKegiatan />
+    </div>
+  </main>
+  <Footer />
+</MainLayout>
